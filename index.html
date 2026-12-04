@@ -37,12 +37,13 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "PetStore",
+    "@type": "LocalBusiness",
     "name": "Элвис Пёсли",
     "alternateName": "Элвис Песли",
     "url": "https://elvispesley.ru/",
     "image": "https://elvispesley.ru/img/og-cover.jpg",
     "telephone": "+7-962-344-54-02",
+    "sameAs": ["https://t.me/elvispesley","https://yandex.ru/maps/org/elvis_pyosli/118049806045/","https://2gis.ru/spb/firm/70000001105807277"],
     "priceRange": "200-8500 RUB",
     "address": {
       "@type": "PostalAddress",
@@ -650,20 +651,20 @@
           </div>
         </div>
 
-        <!-- Студийная галерея (все 32 модели) -->
+        <!-- Студийная галерея (все 34 модели) -->
         <div class="studio-head reveal">
           <div>
-            <h3>Наши звёздочки — <span class="text-gold">32 модели салона</span></h3>
+            <h3>Наши звёздочки — <span class="text-gold">34 модели салона</span></h3>
             <p>После каждого ухода — фотосессия на память. Нажмите на снимок, чтобы рассмотреть детали и полистать галерею.</p>
           </div>
           <a class="btn-secondary btn-sm" href="https://t.me/elvispesley" target="_blank" rel="noopener">180+ фото и видео в @elvispesley</a>
         </div>
 
         <div class="gallery-filters reveal" id="galleryFilters" role="tablist" aria-label="Фильтр моделей по породам">
-          <button type="button" class="filter-btn is-active" data-filter="all">Все модели (32)</button>
+          <button type="button" class="filter-btn is-active" data-filter="all">Все модели (34)</button>
           <button type="button" class="filter-btn" data-filter="poodle">Пудели, Мальтипу и Бишоны</button>
           <button type="button" class="filter-btn" data-filter="spitz">Шпицы и Йорки</button>
-          <button type="button" class="filter-btn" data-filter="cats">Кошки (3)</button>
+          <button type="button" class="filter-btn" data-filter="cats">Кошки (5)</button>
           <button type="button" class="filter-btn" data-filter="shedding">Линька и крупные</button>
           <button type="button" class="filter-btn" data-filter="other">Терьеры, Чихуахуа и др.</button>
         </div>
@@ -799,10 +800,18 @@
             <img src="img/studio-32.jpg" alt="Белый бишон-фризе после стрижки" loading="lazy">
             <div class="gallery-card__cap">Бишон-фризе • Шар</div>
           </div>
+          <div class="gallery-card" data-cat="cats" data-caption="Мейн-кун с бордовой бабочкой — пышная шерсть после комплексного ухода">
+            <img src="img/studio-33.jpg" alt="Рыжий мейн-кун с бордовой бабочкой в фотозоне салона" loading="lazy">
+            <div class="gallery-card__cap">Мейн-кун • Комплекс</div>
+          </div>
+          <div class="gallery-card" data-cat="cats" data-caption="Модельная стрижка кота «под льва» — без седации">
+            <img src="img/studio-34.jpg" alt="Кот после модельной стрижки «лев» на грумерском столе" loading="lazy">
+            <div class="gallery-card__cap">Кот • Стрижка «Лев»</div>
+          </div>
         </div>
 
         <div class="gallery-more-wrap">
-          <button type="button" class="btn-secondary" id="galleryMoreBtn">Показать все 32 модели ↓</button>
+          <button type="button" class="btn-secondary" id="galleryMoreBtn">Показать все 34 модели ↓</button>
         </div>
       </div>
     </section>
@@ -818,7 +827,7 @@
 
         <div class="video-featured glass-card reveal">
           <div class="video-featured__frame video-frame">
-            <video src="video/video-salon.mp4#t=0.5" muted playsinline loop preload="metadata"></video>
+            <video src="video/video-salon.mp4#t=0.5" poster="img/poster-video-salon.jpg" muted playsinline loop preload="metadata"></video>
             <span class="video-pause-badge">❚❚ Пауза</span>
             <div class="video-overlay-bar">
               <div class="video-overlay-bar__text">
@@ -833,7 +842,7 @@
         <div class="video-reels-grid">
           <article class="video-card glass-card reveal">
             <div class="video-reel__frame video-frame">
-              <video src="video/video-chihuahua.mp4#t=0.5" muted playsinline loop preload="metadata"></video>
+              <video src="video/video-chihuahua.mp4#t=0.5" poster="img/poster-video-chihuahua.jpg" muted playsinline loop preload="metadata"></video>
               <span class="video-pause-badge">❚❚ Пауза</span>
               <div class="video-overlay-bar">
                 <div class="video-overlay-bar__text">
@@ -847,7 +856,7 @@
 
           <article class="video-card glass-card reveal">
             <div class="video-reel__frame video-frame">
-              <video src="video/video-collie-spa.mp4#t=0.5" muted playsinline loop preload="metadata"></video>
+              <video src="video/video-collie-spa.mp4#t=0.5" poster="img/poster-video-collie-spa.jpg" muted playsinline loop preload="metadata"></video>
               <span class="video-pause-badge">❚❚ Пауза</span>
               <div class="video-overlay-bar">
                 <div class="video-overlay-bar__text">
@@ -861,12 +870,26 @@
 
           <article class="video-card glass-card reveal">
             <div class="video-reel__frame video-frame">
-              <video src="video/video-cat-relax.mp4#t=0.5" muted playsinline loop preload="metadata"></video>
+              <video src="video/video-cat-relax.mp4#t=0.5" poster="img/poster-video-cat-relax.jpg" muted playsinline loop preload="metadata"></video>
               <span class="video-pause-badge">❚❚ Пауза</span>
               <div class="video-overlay-bar">
                 <div class="video-overlay-bar__text">
                   <small>Котики без наркоза</small>
                   <span>Полный дзен и спокойный отдых на пуфике после вычеса</span>
+                </div>
+                <button type="button" class="video-sound-btn" aria-label="Включить звук">🔇 Звук</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="video-card glass-card reveal">
+            <div class="video-reel__frame video-frame">
+              <video src="video/video-tour.mp4#t=0.5" poster="img/poster-video-tour.jpg" muted playsinline loop preload="metadata"></video>
+              <span class="video-pause-badge">❚❚ Пауза</span>
+              <div class="video-overlay-bar">
+                <div class="video-overlay-bar__text">
+                  <small>Экскурсия по салону</small>
+                  <span>Загляните внутрь: рабочие места мастеров, профессиональная косметика и атмосфера рок-н-ролла</span>
                 </div>
                 <button type="button" class="video-sound-btn" aria-label="Включить звук">🔇 Звук</button>
               </div>
@@ -1231,12 +1254,14 @@
       <div>
         <strong style="color:var(--gold-highlight); font-family:var(--font-serif); font-size:16px;">Груминг-салон «Элвис Пёсли»</strong><br>
         Санкт-Петербург, Средний пр. В.О., д. 46 • +7 (962) 344-54-02 • elvispesley.ru<br>
-        <!-- ВАЖНО: ИНН добавим после получения от пользователя -->
-        <span>Исполнитель (НПД): Арефьева Ирина Викторовна, ИНН: ____________</span>
+            <span>Исполнитель (НПД): Арефьева Ирина Викторовна, ИНН: 510902600430</span>
       </div>
       <div class="footer__links">
         <a href="https://t.me/elvispesley" target="_blank" rel="noopener">Telegram-канал</a>
         <a href="https://n1264072.yclients.ru/" target="_blank" rel="noopener">YCLIENTS</a>
+        <a href="/gruming-koshek/">Груминг кошек</a>
+        <a href="/gruming-shpica/">Груминг шпица</a>
+        <a href="/gruming-sobak/">Груминг собак</a>
         <button type="button" id="openPolicyBtn">Политика конфиденциальности (152-ФЗ)</button>
       </div>
     </div>
@@ -1335,7 +1360,7 @@
         Онлайн-запись осуществляется через сервис YCLIENTS или мессенджеры по инициативе клиента.
       </p>
       <p style="font-size:14px; color:var(--text-champagne);">
-        <strong>Исполнитель услуг (плательщик НПД):</strong> Арефьева Ирина Викторовна (ИНН: ____________), адрес оказания услуг:
+        <strong>Исполнитель услуг (плательщик НПД):</strong> Арефьева Ирина Викторовна (ИНН: 510902600430), адрес оказания услуг:
         199178, г. Санкт-Петербург, Средний проспект В.О., д. 46. Тел.: +7 (962) 344-54-02.
       </p>
       <p style="font-size:14px; color:var(--text-champagne); margin-bottom:0;">
