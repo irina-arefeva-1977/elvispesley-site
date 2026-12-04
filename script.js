@@ -1,0 +1,607 @@
+// Интерактивные модули сайта груминг-салона «Элвис Пёсли»
+document.addEventListener("DOMContentLoaded", () => {
+  // ---------------------------------------------------------------------------
+  // 1. Интерактивный слайдер-шторка «До / После» (все 16 пар)
+  // ---------------------------------------------------------------------------
+  const baPairs = [
+    {
+      before: "img/ba-1-before.jpg",
+      after: "img/ba-1-after.jpg",
+      badge: "Пара 1 из 16 • Стрижка",
+      title: "Рыжий мальтипу — плюшевый стиль",
+      desc: "Бережный разбор колтунов, объёмная сушка и мягкие округлые линии мордочки без единого резкого перехода."
+    },
+    {
+      before: "img/ba-2-before.jpg",
+      after: "img/ba-2-after.jpg",
+      badge: "Пара 2 из 16 • Королевский образ",
+      title: "Серебристый пудель — породная геометрия",
+      desc: "Оформление лапок, ушек и топ-нота на косметике премиум-класса + памятная фотосессия в нашей королевской фотозоне."
+    },
+    {
+      before: "img/ba-3-before.jpg",
+      after: "img/ba-3-after.jpg",
+      badge: "Пара 3 из 16 • Комплекс Dog-n-Roll",
+      title: "Абрикосовый пудель — идеальные контуры",
+      desc: "Шерсть после глубокого увлажнения и сушки феном стала воздушной, ровной и бархатистой на ощупь."
+    },
+    {
+      before: "img/ba-4-before.jpg",
+      after: "img/ba-4-after.jpg",
+      badge: "Пара 4 из 16 • Гигиена + модель",
+      title: "Карамельный мальтипу — свежая линия",
+      desc: "Открыли взгляд, выровняли силуэт по корпусу и бережно подпилили коготки гриндером без стресса."
+    },
+    {
+      before: "img/ba-5-before.jpg",
+      after: "img/ba-5-after.jpg",
+      badge: "Пара 5 из 16 • Нежный уход",
+      title: "Золотистый малыш — образ «плюшевого мишки»",
+      desc: "Максимально аккуратная работа с мягкой длинной шерстью и комфортной адаптацией на столе."
+    },
+    {
+      before: "img/ba-6-before.jpg",
+      after: "img/ba-6-after.jpg",
+      badge: "Пара 6 из 16 • Груминг на столе",
+      title: "Дымчатая болонка — чистый контур лап и мордочки",
+      desc: "Привели в порядок спутанную шерсть без боли и жёсткой фиксации, подчеркнули выразительные глазки."
+    },
+    {
+      before: "img/ba-7-before.jpg",
+      after: "img/ba-7-after.jpg",
+      badge: "Пара 7 из 16 • Породный груминг",
+      title: "Вест-хайленд-уайт-терьер — белоснежный джентльмен",
+      desc: "Правильный породный силуэт головы-хризантемы, аккуратная юбочка и праздничная бабочка после SPA."
+    },
+    {
+      before: "img/ba-8-before.jpg",
+      after: "img/ba-8-after.jpg",
+      badge: "Пара 8 из 16 • Стрижка + укладка",
+      title: "Кремовый мальтипу — воздушное облачко",
+      desc: "Вычесали подпушек, придали мягкую круглую форму ушкам и открыли улыбчивый взгляд."
+    },
+    {
+      before: "img/ba-9-before.jpg",
+      after: "img/ba-9-after.jpg",
+      badge: "Пара 9 из 16 • Модельная стрижка",
+      title: "Рыжий кокапу — бархатная фактура",
+      desc: "Убрали переросшую кудрявую массу, сохранив мягкость и естественный объём щенячьей стрижки."
+    },
+    {
+      before: "img/ba-10-before.jpg",
+      after: "img/ba-10-after.jpg",
+      badge: "Пара 10 из 16 • Шелковистая шерсть",
+      title: "Американский кокер-спаниель — шёлковый каскад",
+      desc: "Разбор длинных очесов и украшающего волоса на ушах с восстанавливающей маской True Iconic."
+    },
+    {
+      before: "img/ba-11-before.jpg",
+      after: "img/ba-11-after.jpg",
+      badge: "Пара 11 из 16 • Комфорт и стиль",
+      title: "Золотистая болонка — сияющий финиш",
+      desc: "Глубокое очищение и вытягивание шерсти с сохранением натуральной лёгкости и блеска."
+    },
+    {
+      before: "img/ba-12-before.jpg",
+      after: "img/ba-12-after.jpg",
+      badge: "Пара 12 из 16 • Порода + линька",
+      title: "Рыжий померанский шпиц — плюшевая шубка",
+      desc: "Выдувание старого подшёрстка без вреда для остевого волоса и деликатная окантовка лапок."
+    },
+    {
+      before: "img/ba-13-before.jpg",
+      after: "img/ba-13-after.jpg",
+      badge: "Пара 13 из 16 • VIP-уход",
+      title: "Кремовый шпиц — королевская укладка",
+      desc: "Преобразили спутанную шерсть в идеальный плотный шарик с кружевным аксессуаром на фотосессию."
+    },
+    {
+      before: "img/ba-14-before.jpg",
+      after: "img/ba-14-after.jpg",
+      badge: "Пара 14 из 16 • Лёгкий образ",
+      title: "Чёрно-подпалый мальтипу — открытая мордочка",
+      desc: "Убрали лишнюю длину вокруг глаз и щёк, сформировав аккуратные «столбики» на лапках."
+    },
+    {
+      before: "img/ba-15-before.jpg",
+      after: "img/ba-15-after.jpg",
+      badge: "Пара 15 из 16 • Породный уход",
+      title: "Кавалер-кинг-чарльз-спаниель — звёздный блеск",
+      desc: "Бережное мытьё и полировка длинных ушек и очесов на испанской косметике Artero."
+    },
+    {
+      before: "img/ba-16-before.jpg",
+      after: "img/ba-16-after.jpg",
+      badge: "Пара 16 из 16 • Азиатский стиль",
+      title: "Дымчатая цветная болонка — мягкий силуэт",
+      desc: "Плавно сгладили линии ушек и лап, вернув шерсти чистоту, упругость и приятный аромат."
+    }
+  ];
+
+  const baSlider = document.getElementById("baSlider");
+  const baBeforeImg = document.getElementById("baBeforeImg");
+  const baAfterImg = document.getElementById("baAfterImg");
+  const baBadge = document.getElementById("baBadge");
+  const baTitle = document.getElementById("baTitle");
+  const baDesc = document.getElementById("baDesc");
+  const baThumbs = document.querySelectorAll(".ba-thumb");
+  const baPrevBtn = document.getElementById("baPrevBtn");
+  const baNextBtn = document.getElementById("baNextBtn");
+
+  let activePairIndex = 0;
+  let sliderPos = 50;
+
+  const setSliderPos = (percent) => {
+    if (!baSlider) return;
+    sliderPos = Math.max(4, Math.min(96, percent));
+    baSlider.style.setProperty("--pos", `${sliderPos.toFixed(2)}%`);
+    baSlider.setAttribute("aria-valuenow", String(Math.round(sliderPos)));
+  };
+
+  const selectPair = (index) => {
+    if (!baSlider || !baBeforeImg || !baAfterImg) return;
+    activePairIndex = (index + baPairs.length) % baPairs.length;
+    const item = baPairs[activePairIndex];
+
+    baBeforeImg.src = item.before;
+    baBeforeImg.alt = `${item.title} — фото ДО`;
+    baAfterImg.src = item.after;
+    baAfterImg.alt = `${item.title} — фото ПОСЛЕ`;
+
+    if (baBadge) baBadge.textContent = item.badge;
+    if (baTitle) baTitle.textContent = item.title;
+    if (baDesc) baDesc.textContent = item.desc;
+
+    baThumbs.forEach((btn, idx) => {
+      btn.classList.toggle("is-active", idx === activePairIndex);
+    });
+    setSliderPos(50);
+  };
+
+  if (baSlider) {
+    let isDragging = false;
+
+    const updateByClientX = (clientX) => {
+      const rect = baSlider.getBoundingClientRect();
+      if (!rect.width) return;
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      setSliderPos(pct);
+    };
+
+    baSlider.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      baSlider.classList.add("is-dragging");
+      if (baSlider.setPointerCapture) {
+        try {
+          baSlider.setPointerCapture(e.pointerId);
+        } catch (_) {
+          // Игнорируем, если capture не поддерживается
+        }
+      }
+      updateByClientX(e.clientX);
+    });
+
+    baSlider.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      updateByClientX(e.clientX);
+    });
+
+    const stopDragging = () => {
+      isDragging = false;
+      baSlider.classList.remove("is-dragging");
+    };
+
+    baSlider.addEventListener("pointerup", stopDragging);
+    baSlider.addEventListener("pointercancel", stopDragging);
+
+    baSlider.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setSliderPos(sliderPos - 5);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setSliderPos(sliderPos + 5);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        setSliderPos(8);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        setSliderPos(92);
+      }
+    });
+
+    baThumbs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-pair"));
+        if (!Number.isNaN(idx)) selectPair(idx);
+      });
+    });
+
+    if (baPrevBtn) baPrevBtn.addEventListener("click", () => selectPair(activePairIndex - 1));
+    if (baNextBtn) baNextBtn.addEventListener("click", () => selectPair(activePairIndex + 1));
+
+    setSliderPos(50);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2. Студийная галерея (32 модели): фильтры и кнопка «Показать все»
+  // ---------------------------------------------------------------------------
+  const INITIAL_VISIBLE = 10;
+  const filterBtns = document.querySelectorAll("#galleryFilters .filter-btn");
+  const galleryCards = Array.from(document.querySelectorAll("#galleryGrid .gallery-card"));
+  const galleryMoreBtn = document.getElementById("galleryMoreBtn");
+
+  let activeFilter = "all";
+  let isExpanded = false;
+
+  const renderGallery = () => {
+    galleryCards.forEach((card, idx) => {
+      const cat = card.getAttribute("data-cat") || "other";
+      const matchFilter = activeFilter === "all" || cat === activeFilter;
+      const hiddenByLimit = activeFilter === "all" && !isExpanded && idx >= INITIAL_VISIBLE;
+      card.classList.toggle("is-hidden", !matchFilter || hiddenByLimit);
+    });
+
+    if (galleryMoreBtn) {
+      if (activeFilter !== "all" || galleryCards.length <= INITIAL_VISIBLE) {
+        galleryMoreBtn.style.display = "none";
+      } else {
+        galleryMoreBtn.style.display = "inline-flex";
+        galleryMoreBtn.textContent = isExpanded
+          ? "Свернуть галерею ↑"
+          : `Показать все ${galleryCards.length} модели ↓`;
+      }
+    }
+  };
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeFilter = btn.getAttribute("data-filter") || "all";
+      filterBtns.forEach((b) => b.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      renderGallery();
+    });
+  });
+
+  if (galleryMoreBtn) {
+    galleryMoreBtn.addEventListener("click", () => {
+      isExpanded = !isExpanded;
+      renderGallery();
+    });
+  }
+
+  renderGallery();
+
+  // ---------------------------------------------------------------------------
+  // 3. Интерактивные вкладки прайса
+  // ---------------------------------------------------------------------------
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const tabPanels = document.querySelectorAll(".tab-panel");
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-tab");
+      tabBtns.forEach((b) => {
+        b.classList.remove("is-active");
+        b.setAttribute("aria-selected", "false");
+      });
+      tabPanels.forEach((p) => p.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      btn.setAttribute("aria-selected", "true");
+      const panel = document.getElementById(target);
+      if (panel) panel.classList.add("is-active");
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // 4. Мобильное бургер-меню
+  // ---------------------------------------------------------------------------
+  const burger = document.getElementById("burgerBtn");
+  const nav = document.getElementById("mainNav");
+  if (burger && nav) {
+    burger.addEventListener("click", () => nav.classList.toggle("is-open"));
+    nav.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => nav.classList.remove("is-open"));
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. Вспомогательная логика модальных окон
+  // ---------------------------------------------------------------------------
+  const openModal = (modal) => {
+    if (!modal) return;
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeModal = (modal) => {
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    if (!document.querySelector(".modal.is-open")) {
+      document.body.style.overflow = "";
+    }
+  };
+
+  document.querySelectorAll(".modal").forEach((modal) => {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal || e.target.closest("[data-close]")) {
+        closeModal(modal);
+      }
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // 6. Попап онлайн-записи с динамическим текстом для Telegram / WhatsApp
+  // ---------------------------------------------------------------------------
+  const bookingModal = document.getElementById("bookingModal");
+  const bookingReasonBadge = document.getElementById("bookingReasonBadge");
+  const petBreedInput = document.getElementById("petBreedInput");
+  const serviceSelect = document.getElementById("serviceSelect");
+  const masterSelect = document.getElementById("masterSelect");
+  const sendTgBooking = document.getElementById("sendTgBooking");
+  const sendWaBooking = document.getElementById("sendWaBooking");
+
+  const updateMessengerLinks = () => {
+    if (!sendTgBooking || !sendWaBooking) return;
+    const pet = (petBreedInput && petBreedInput.value.trim()) || "не указан";
+    const service = (serviceSelect && serviceSelect.value) || "Груминг";
+    const master = (masterSelect && masterSelect.value) || "Любой мастер";
+    const msg = `Здравствуйте! Хочу записаться в «Элвис Пёсли».\nПитомец: ${pet}\nУслуга/акция: ${service}\nМастер: ${master}`;
+    const encoded = encodeURIComponent(msg);
+    sendWaBooking.href = `https://wa.me/79623445402?text=${encoded}`;
+    sendTgBooking.href = `https://t.me/elvispesleygrooming?text=${encoded}`;
+  };
+
+  if (petBreedInput) petBreedInput.addEventListener("input", updateMessengerLinks);
+  if (serviceSelect) serviceSelect.addEventListener("change", updateMessengerLinks);
+  if (masterSelect) masterSelect.addEventListener("change", updateMessengerLinks);
+
+  document.querySelectorAll("[data-open-booking]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const reason = trigger.getAttribute("data-open-booking") || "Онлайн-запись 24/7";
+      if (bookingReasonBadge) bookingReasonBadge.textContent = reason;
+
+      if (serviceSelect) {
+        const lower = reason.toLowerCase();
+        if (lower.includes("кошк") || lower.includes("мейн")) {
+          serviceSelect.selectedIndex = 3;
+        } else if (lower.includes("сертификат")) {
+          serviceSelect.selectedIndex = 6;
+        } else if (lower.includes("spa") || lower.includes("dog-n-roll")) {
+          serviceSelect.selectedIndex = 2;
+        } else {
+          serviceSelect.selectedIndex = 0;
+        }
+      }
+
+      updateMessengerLinks();
+      openModal(bookingModal);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // 7. Лайтбокс студийной галереи с листанием
+  // ---------------------------------------------------------------------------
+  const lightbox = document.getElementById("lightboxModal");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxCap = document.getElementById("lightboxCap");
+  const lightboxCounter = document.getElementById("lightboxCounter");
+  const lightboxPrev = document.getElementById("lightboxPrev");
+  const lightboxNext = document.getElementById("lightboxNext");
+
+  let lightboxList = [];
+  let lightboxIndex = 0;
+
+  const showLightboxAt = (idx) => {
+    if (!lightboxList.length || !lightboxImg) return;
+    lightboxIndex = (idx + lightboxList.length) % lightboxList.length;
+    const card = lightboxList[lightboxIndex];
+    const img = card.querySelector("img");
+    if (!img) return;
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt;
+    if (lightboxCap) {
+      lightboxCap.textContent = card.getAttribute("data-caption") || img.alt || "";
+    }
+    if (lightboxCounter) {
+      lightboxCounter.textContent = `${lightboxIndex + 1} / ${lightboxList.length}`;
+    }
+  };
+
+  if (lightbox && lightboxImg) {
+    galleryCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        // При открытии из отфильтрованной категории листаем внутри текущей выборки (или всех моделей в "all")
+        lightboxList = activeFilter === "all"
+          ? galleryCards
+          : galleryCards.filter((c) => !c.classList.contains("is-hidden"));
+        const pos = Math.max(0, lightboxList.indexOf(card));
+        showLightboxAt(pos);
+        openModal(lightbox);
+      });
+    });
+
+    if (lightboxPrev) {
+      lightboxPrev.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showLightboxAt(lightboxIndex - 1);
+      });
+    }
+
+    if (lightboxNext) {
+      lightboxNext.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showLightboxAt(lightboxIndex + 1);
+      });
+    }
+
+    const entranceCards = Array.from(document.querySelectorAll(".entrance-photo-card"));
+    entranceCards.forEach((card, idx) => {
+      card.addEventListener("click", () => {
+        lightboxList = entranceCards;
+        showLightboxAt(idx);
+        openModal(lightbox);
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 7.5. Живая видео-галерея (умный автоплей, пауза и взаимоисключающий звук)
+  // ---------------------------------------------------------------------------
+  const videoFrames = Array.from(document.querySelectorAll(".video-frame"));
+  if (videoFrames.length > 0) {
+    const allVideos = videoFrames.map((f) => f.querySelector("video")).filter(Boolean);
+
+    const updateSoundUI = () => {
+      videoFrames.forEach((frame) => {
+        const video = frame.querySelector("video");
+        const btn = frame.querySelector(".video-sound-btn");
+        if (!video || !btn) return;
+        const isFeatured = frame.classList.contains("video-featured__frame");
+        if (video.muted) {
+          btn.classList.remove("is-unmuted");
+          btn.textContent = isFeatured ? "🔇 Включить звук" : "🔇 Звук";
+        } else {
+          btn.classList.add("is-unmuted");
+          btn.textContent = "🔊 Звук вкл";
+        }
+      });
+    };
+
+    videoFrames.forEach((frame) => {
+      const video = frame.querySelector("video");
+      const soundBtn = frame.querySelector(".video-sound-btn");
+      if (!video) return;
+
+      frame.addEventListener("click", (e) => {
+        if (e.target.closest(".video-sound-btn")) return;
+        if (video.paused) {
+          delete frame.dataset.userPaused;
+          video.play().catch(() => {});
+          frame.classList.remove("is-paused");
+        } else {
+          frame.dataset.userPaused = "1";
+          video.pause();
+          frame.classList.add("is-paused");
+        }
+      });
+
+      if (soundBtn) {
+        soundBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const willUnmute = video.muted;
+          allVideos.forEach((v) => {
+            v.muted = true;
+          });
+          if (willUnmute) {
+            video.muted = false;
+            if (video.paused) {
+              video.play().catch(() => {});
+              frame.classList.remove("is-paused");
+            }
+          }
+          updateSoundUI();
+        });
+      }
+    });
+
+    if ("IntersectionObserver" in window) {
+      const videoObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const frame = entry.target;
+            const video = frame.querySelector("video");
+            if (!video) return;
+            if (entry.isIntersecting && !frame.dataset.userPaused) {
+              video.play().catch(() => {});
+              frame.classList.remove("is-paused");
+            } else {
+              video.pause();
+            }
+          });
+        },
+        { threshold: 0.35 }
+      );
+      videoFrames.forEach((frame) => videoObserver.observe(frame));
+    }
+
+    updateSoundUI();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 7.6. Аккордеон частых вопросов (FAQ)
+  // ---------------------------------------------------------------------------
+  const faqItems = document.querySelectorAll(".faq-item");
+  faqItems.forEach((item) => {
+    const btn = item.querySelector(".faq-btn");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("is-open");
+      item.classList.toggle("is-open", willOpen);
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".modal.is-open").forEach(closeModal);
+      return;
+    }
+    if (lightbox && lightbox.classList.contains("is-open")) {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        showLightboxAt(lightboxIndex - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        showLightboxAt(lightboxIndex + 1);
+      }
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // 8. Модалка политики конфиденциальности (152-ФЗ)
+  // ---------------------------------------------------------------------------
+  const policyModal = document.getElementById("policyModal");
+  const openPolicy = document.getElementById("openPolicyBtn");
+  if (policyModal && openPolicy) {
+    openPolicy.addEventListener("click", () => openModal(policyModal));
+  }
+
+  // ---------------------------------------------------------------------------
+  // 9. Плавное появление секций при прокрутке (с безопасным fallback)
+  // ---------------------------------------------------------------------------
+  const reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && reveals.length > 0) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+    );
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add("is-visible"));
+  }
+
+  // ---------------------------------------------------------------------------
+  // 10. Кнопка «Наверх»
+  // ---------------------------------------------------------------------------
+  const scrollTopBtn = document.getElementById("scrollTopBtn");
+  if (scrollTopBtn) {
+    const toggleScrollTop = () => {
+      scrollTopBtn.classList.toggle("is-visible", window.scrollY > 520);
+    };
+    window.addEventListener("scroll", toggleScrollTop, { passive: true });
+    scrollTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    toggleScrollTop();
+  }
+});

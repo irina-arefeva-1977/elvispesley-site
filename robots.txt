@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Host: https://elvispesley.ru
+Sitemap: https://elvispesley.ru/sitemap.xml
