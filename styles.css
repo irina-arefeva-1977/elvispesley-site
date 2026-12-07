@@ -2054,7 +2054,11 @@ h1, h2, h3, .font-serif {
 .booking-modal__box {
   max-width: 780px;
   padding: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: 92vh;
+  max-height: 92dvh;
+  -webkit-overflow-scrolling: touch;
 }
 
 .booking-modal__grid {
@@ -2124,10 +2128,16 @@ h1, h2, h3, .font-serif {
   border: 1px solid var(--border-gold-subtle);
   background: var(--surface-input);
   color: var(--text-primary);
+  color-scheme: dark;
   font-family: var(--font-sans);
   font-size: 14.5px;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field-select option {
+  background: #1e0d36;
+  color: #ffffff;
 }
 
 .field-input:focus,
@@ -2142,10 +2152,22 @@ h1, h2, h3, .font-serif {
   margin-top: 6px;
 }
 
+.booking-actions__label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-champagne);
+  letter-spacing: 0.02em;
+}
+
 .booking-actions__messengers {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
+}
+
+.booking-phone-btn {
+  width: 100%;
+  justify-content: center;
 }
 
 body.modal-open .mobile-bar,
@@ -2457,8 +2479,39 @@ body.modal-open .scroll-top-btn {
     gap: 8px;
   }
 
+  .modal {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .booking-modal__box {
+    border-radius: 20px;
+    max-height: 92dvh;
+  }
+
+  .booking-modal__visual {
+    display: none;
+  }
+
+  .booking-modal__form {
+    padding: 20px 16px 22px;
+    gap: 11px;
+  }
+
+  .booking-modal__form h3 {
+    font-size: 21px;
+    padding-right: 34px;
+  }
+
+  .field-input,
+  .field-select {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+
   .booking-actions__messengers {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
   }
 
   .footer {

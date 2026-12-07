@@ -380,7 +380,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const master = (masterSelect && masterSelect.value) || "Любой мастер";
     const isCert = service.toLowerCase().includes("сертификат");
     const msg = isCert
-      ? `Здравствуйте! Хочу узнать, когда появятся подарочные сертификаты в Элвис Пёсли.${pet !== "не указан" ? ` Питомец: ${pet}` : ""}`
+      ? `Здравствуйте! Хочу оформить электронный подарочный сертификат в «Элвис Пёсли».${pet !== "не указан" ? ` Питомец/получатель: ${pet}` : ""}`
       : `Здравствуйте! Хочу записаться в «Элвис Пёсли».\nПитомец: ${pet}\nУслуга/акция: ${service}\nМастер: ${master}`;
     lastBookingMessage = msg;
     const encoded = encodeURIComponent(msg);
