@@ -505,25 +505,56 @@ h1, h2, h3, .font-serif {
 .hero__perks {
   list-style: none;
   padding: 0;
-  margin: 0 0 28px;
+  margin: 0 0 26px;
   display: grid;
-  gap: 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .hero__perks li {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 15px;
-  color: var(--text-primary);
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(20, 8, 36, 0.58);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  backdrop-filter: blur(8px);
 }
 
-.hero__perks li::before {
-  content: "✦";
+.hero-perk__icon {
   color: var(--gold-base);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.35;
   flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.hero-perk__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.hero-perk__body strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold-highlight);
+  line-height: 1.25;
+}
+
+.hero-perk__body span {
+  font-size: 13px;
+  color: var(--text-champagne);
+  line-height: 1.35;
+}
+
+@media (max-width: 600px) {
+  .hero__perks {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
 }
 
 .hero__cta {
