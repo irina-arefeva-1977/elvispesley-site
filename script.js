@@ -273,23 +273,38 @@ document.addEventListener("DOMContentLoaded", () => {
   renderGallery();
 
   // ---------------------------------------------------------------------------
-  // 3. Интерактивные вкладки прайса
+  // 3. Интерактивные вкладки прайса и переходы из футера
   // ---------------------------------------------------------------------------
   const tabBtns = document.querySelectorAll(".tab-btn");
   const tabPanels = document.querySelectorAll(".tab-panel");
 
+  const activateTab = (target) => {
+    if (!target) return;
+    tabBtns.forEach((b) => {
+      const active = b.getAttribute("data-tab") === target;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    tabPanels.forEach((p) => {
+      p.classList.toggle("is-active", p.id === target);
+    });
+  };
+
   tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      const target = btn.getAttribute("data-tab");
-      tabBtns.forEach((b) => {
-        b.classList.remove("is-active");
-        b.setAttribute("aria-selected", "false");
-      });
-      tabPanels.forEach((p) => p.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      btn.setAttribute("aria-selected", "true");
-      const panel = document.getElementById(target);
-      if (panel) panel.classList.add("is-active");
+      activateTab(btn.getAttribute("data-tab"));
+    });
+  });
+
+  document.querySelectorAll("[data-open-tab]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const targetTab = link.getAttribute("data-open-tab");
+      const servicesSection = document.getElementById("services");
+      if (targetTab) activateTab(targetTab);
+      if (servicesSection) {
+        e.preventDefault();
+        servicesSection.scrollIntoView({ behavior: "smooth" });
+      }
     });
   });
 
@@ -312,6 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!modal) return;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
     document.body.style.overflow = "hidden";
   };
 
@@ -320,6 +336,7 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     if (!document.querySelector(".modal.is-open")) {
+      document.body.classList.remove("modal-open");
       document.body.style.overflow = "";
     }
   };
@@ -342,17 +359,31 @@ document.addEventListener("DOMContentLoaded", () => {
   const masterSelect = document.getElementById("masterSelect");
   const sendTgBooking = document.getElementById("sendTgBooking");
   const sendWaBooking = document.getElementById("sendWaBooking");
+  const sendMaxBooking = document.getElementById("sendMaxBooking");
+  let lastBookingMessage = "";
 
   const updateMessengerLinks = () => {
     if (!sendTgBooking || !sendWaBooking) return;
     const pet = (petBreedInput && petBreedInput.value.trim()) || "не указан";
     const service = (serviceSelect && serviceSelect.value) || "Груминг";
     const master = (masterSelect && masterSelect.value) || "Любой мастер";
-    const msg = `Здравствуйте! Хочу записаться в «Элвис Пёсли».\nПитомец: ${pet}\nУслуга/акция: ${service}\nМастер: ${master}`;
+    const isCert = service.toLowerCase().includes("сертификат");
+    const msg = isCert
+      ? `Здравствуйте! Хочу узнать, когда появятся подарочные сертификаты в Элвис Пёсли.${pet !== "не указан" ? ` Питомец: ${pet}` : ""}`
+      : `Здравствуйте! Хочу записаться в «Элвис Пёсли».\nПитомец: ${pet}\nУслуга/акция: ${service}\nМастер: ${master}`;
+    lastBookingMessage = msg;
     const encoded = encodeURIComponent(msg);
     sendWaBooking.href = `https://wa.me/79623445402?text=${encoded}`;
     sendTgBooking.href = `https://t.me/elvispesleygrooming?text=${encoded}`;
   };
+
+  if (sendMaxBooking) {
+    sendMaxBooking.addEventListener("click", () => {
+      if (lastBookingMessage && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastBookingMessage).catch(() => {});
+      }
+    });
+  }
 
   if (petBreedInput) petBreedInput.addEventListener("input", updateMessengerLinks);
   if (serviceSelect) serviceSelect.addEventListener("change", updateMessengerLinks);
@@ -448,7 +479,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ---------------------------------------------------------------------------
-  // 7.5. Живая видео-галерея (умный автоплей, пауза и взаимоисключающий звук)
+  // 7.5. Живая видео-галерея (загрузка и старт строго по клику, взаимоисключающий звук)
   // ---------------------------------------------------------------------------
   const videoFrames = Array.from(document.querySelectorAll(".video-frame"));
   if (videoFrames.length > 0) {
@@ -470,6 +501,16 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     };
 
+    const pauseOtherVideos = (activeVideo) => {
+      videoFrames.forEach((otherFrame) => {
+        const otherVideo = otherFrame.querySelector("video");
+        if (otherVideo && otherVideo !== activeVideo && !otherVideo.paused) {
+          otherVideo.pause();
+          otherFrame.classList.add("is-paused");
+        }
+      });
+    };
+
     videoFrames.forEach((frame) => {
       const video = frame.querySelector("video");
       const soundBtn = frame.querySelector(".video-sound-btn");
@@ -478,11 +519,10 @@ document.addEventListener("DOMContentLoaded", () => {
       frame.addEventListener("click", (e) => {
         if (e.target.closest(".video-sound-btn")) return;
         if (video.paused) {
-          delete frame.dataset.userPaused;
+          pauseOtherVideos(video);
           video.play().catch(() => {});
           frame.classList.remove("is-paused");
         } else {
-          frame.dataset.userPaused = "1";
           video.pause();
           frame.classList.add("is-paused");
         }
@@ -498,6 +538,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (willUnmute) {
             video.muted = false;
             if (video.paused) {
+              pauseOtherVideos(video);
               video.play().catch(() => {});
               frame.classList.remove("is-paused");
             }
@@ -514,15 +555,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const frame = entry.target;
             const video = frame.querySelector("video");
             if (!video) return;
-            if (entry.isIntersecting && !frame.dataset.userPaused) {
-              video.play().catch(() => {});
-              frame.classList.remove("is-paused");
-            } else {
+            if (!entry.isIntersecting && !video.paused) {
               video.pause();
+              frame.classList.add("is-paused");
             }
           });
         },
-        { threshold: 0.35 }
+        { threshold: 0.2 }
       );
       videoFrames.forEach((frame) => videoObserver.observe(frame));
     }
@@ -604,4 +643,42 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     toggleScrollTop();
   }
+
+  // ---------------------------------------------------------------------------
+  // 11. Яндекс Метрика: отслеживание конверсионных целей (reachGoal)
+  // ---------------------------------------------------------------------------
+  const trackGoal = (goalName) => {
+    if (!goalName) return;
+    if (typeof window.ym === "function" && /^\d+$/.test(String(window.YM_ID))) {
+      try {
+        window.ym(Number(window.YM_ID), "reachGoal", goalName);
+      } catch (_) {
+        // Игнорируем, если счётчик ещё не инициализирован
+      }
+    }
+  };
+
+  document.addEventListener("click", (e) => {
+    const targetEl = e.target.closest("[data-goal], a[href]");
+    if (!targetEl) return;
+
+    const explicitGoal = targetEl.getAttribute("data-goal");
+    if (explicitGoal) {
+      trackGoal(explicitGoal);
+      return;
+    }
+
+    const href = targetEl.getAttribute("href") || "";
+    if (href.startsWith("tel:")) {
+      trackGoal("click_phone");
+    } else if (href.includes("yclients.ru")) {
+      trackGoal("click_yclients");
+    } else if (href.includes("t.me/")) {
+      trackGoal("click_telegram");
+    } else if (href.includes("wa.me/")) {
+      trackGoal("click_whatsapp");
+    } else if (href.includes("max.ru")) {
+      trackGoal("click_max");
+    }
+  });
 });
