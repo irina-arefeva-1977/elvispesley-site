@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
       before: "img/ba-1-before.jpg",
       after: "img/ba-1-after.jpg",
       badge: "Пара 1 из 16 • Стрижка",
-      title: "Рыжий мальтипу — плюшевый стиль",
+      title: "Первая стрижка у рыжего малыша — плюшевый стиль",
       desc: "Бережный разбор колтунов, объёмная сушка и мягкие округлые линии мордочки без единого резкого перехода."
     },
     {
@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
       before: "img/ba-4-before.jpg",
       after: "img/ba-4-after.jpg",
       badge: "Пара 4 из 16 • Гигиена + модель",
-      title: "Карамельный мальтипу — свежая линия",
+      title: "Карамельный пушистик — свежая линия",
       desc: "Открыли взгляд, выровняли силуэт по корпусу и бережно подпилили коготки гриндером без стресса."
     },
     {
@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
       before: "img/ba-6-before.jpg",
       after: "img/ba-6-after.jpg",
       badge: "Пара 6 из 16 • Груминг на столе",
-      title: "Дымчатая болонка — чистый контур лап и мордочки",
+      title: "Дымчатый мальтипу — чистый контур лап и мордочки",
       desc: "Привели в порядок спутанную шерсть без боли и жёсткой фиксации, подчеркнули выразительные глазки."
     },
     {
@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
       before: "img/ba-9-before.jpg",
       after: "img/ba-9-after.jpg",
       badge: "Пара 9 из 16 • Модельная стрижка",
-      title: "Рыжий кокапу — бархатная фактура",
+      title: "Рыжий кавапу — бархатная фактура",
       desc: "Убрали переросшую кудрявую массу, сохранив мягкость и естественный объём щенячьей стрижки."
     },
     {
@@ -72,13 +72,13 @@ document.addEventListener("DOMContentLoaded", () => {
       after: "img/ba-10-after.jpg",
       badge: "Пара 10 из 16 • Шелковистая шерсть",
       title: "Американский кокер-спаниель — шёлковый каскад",
-      desc: "Разбор длинных очесов и украшающего волоса на ушах с восстанавливающей маской True Iconic."
+      desc: "Разбор длинных очесов и украшающего волоса на ушах с профессиональной восстанавливающей маской."
     },
     {
       before: "img/ba-11-before.jpg",
       after: "img/ba-11-after.jpg",
       badge: "Пара 11 из 16 • Комфорт и стиль",
-      title: "Золотистая болонка — сияющий финиш",
+      title: "Петербургская орхидея — сияющий финиш",
       desc: "Глубокое очищение и вытягивание шерсти с сохранением натуральной лёгкости и блеска."
     },
     {
@@ -99,7 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
       before: "img/ba-14-before.jpg",
       after: "img/ba-14-after.jpg",
       badge: "Пара 14 из 16 • Лёгкий образ",
-      title: "Чёрно-подпалый мальтипу — открытая мордочка",
+      title: "Чёрно-подпалый метис — открытая мордочка",
       desc: "Убрали лишнюю длину вокруг глаз и щёк, сформировав аккуратные «столбики» на лапках."
     },
     {
@@ -113,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
       before: "img/ba-16-before.jpg",
       after: "img/ba-16-after.jpg",
       badge: "Пара 16 из 16 • Азиатский стиль",
-      title: "Дымчатая цветная болонка — мягкий силуэт",
+      title: "Дымчатая петербургская орхидея — мягкий силуэт",
       desc: "Плавно сгладили линии ушек и лап, вернув шерсти чистоту, упругость и приятный аромат."
     }
   ];
@@ -249,7 +249,7 @@ document.addEventListener("DOMContentLoaded", () => {
         galleryMoreBtn.style.display = "inline-flex";
         galleryMoreBtn.textContent = isExpanded
           ? "Свернуть галерею ↑"
-          : `Показать все ${galleryCards.length} модели ↓`;
+          : `Показать всю галерею (${galleryCards.length}) ↓`;
       }
     }
   };
@@ -305,6 +305,17 @@ document.addEventListener("DOMContentLoaded", () => {
         e.preventDefault();
         servicesSection.scrollIntoView({ behavior: "smooth" });
       }
+    });
+  });
+
+  // Раскрытие подробных цен по весу (XS–XXL) в прайсе
+  document.querySelectorAll(".price-item--expandable .price-item__head").forEach((headBtn) => {
+    headBtn.addEventListener("click", () => {
+      const card = headBtn.closest(".price-item--expandable");
+      if (!card) return;
+      const willOpen = !card.classList.contains("is-open");
+      card.classList.toggle("is-open", willOpen);
+      headBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
     });
   });
 
@@ -609,9 +620,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ---------------------------------------------------------------------------
-  // 9. Плавное появление секций при прокрутке (с безопасным fallback)
+  // 9. Плавное появление секций при прокрутке (с мгновенной реакцией при якорях)
   // ---------------------------------------------------------------------------
   const reveals = document.querySelectorAll(".reveal");
+  const revealAllAboveOrNearViewport = () => {
+    reveals.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 220) {
+        el.classList.add("is-visible");
+      }
+    });
+  };
   if ("IntersectionObserver" in window && reveals.length > 0) {
     const io = new IntersectionObserver(
       (entries) => {
@@ -622,9 +641,11 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+      { threshold: 0.01, rootMargin: "160px 0px 160px 0px" }
     );
     reveals.forEach((el) => io.observe(el));
+    window.addEventListener("hashchange", () => setTimeout(revealAllAboveOrNearViewport, 120));
+    revealAllAboveOrNearViewport();
   } else {
     reveals.forEach((el) => el.classList.add("is-visible"));
   }
