@@ -557,6 +557,21 @@ h1, h2, h3, .font-serif {
   }
 }
 
+.stat-card--text {
+  display: flex;
+  align-items: center;
+}
+
+.stat-card--text .stat-card__label {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-champagne);
+}
+
+.stat-card--text .stat-card__label strong {
+  color: var(--gold-highlight);
+}
+
 .hero__cta {
   display: flex;
   flex-wrap: wrap;
