@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Оцените визит — Элвис Пёсли</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #120e10;
+      --card: #1b1518;
+      --card-2: #241c20;
+      --gold: #d4af37;
+      --gold-soft: #f0d77d;
+      --cream: #fbf8f2;
+      --muted: #c9bfb5;
+      --border: rgba(212, 175, 55, 0.28);
+      --danger: #e57373;
+      --ok: #7bc67e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(212, 175, 55, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 100%, rgba(212, 175, 55, 0.12), transparent 45%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 500px;
+      background: linear-gradient(180deg, rgba(36, 28, 32, 0.96), rgba(24, 18, 21, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-soft);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 32px;
+      line-height: 1.1;
+      color: var(--cream);
+    }
+
+    .subtitle {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 0 10px;
+    }
+
+    .star-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #6b615d;
+      font-size: 30px;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .star-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .star-btn.active {
+      color: var(--gold);
+      border-color: rgba(212, 175, 55, 0.65);
+      background: rgba(212, 175, 55, 0.14);
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.16);
+    }
+
+    .rating-hint {
+      min-height: 22px;
+      font-size: 14px;
+      color: var(--gold-soft);
+      margin-bottom: 18px;
+      font-weight: 500;
+    }
+
+    .panel {
+      display: none;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-top: 8px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .panel.visible {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      color: var(--cream);
+      text-align: center;
+    }
+
+    .panel p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn + .btn {
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d4af37, #f0d77d);
+      color: #191315;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .gift-note {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.09);
+      border: 1px dashed rgba(212, 175, 55, 0.4);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--gold-soft);
+      text-align: center;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 11, 13, 0.72);
+      color: var(--cream);
+      padding: 11px 12px;
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .field textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      text-align: center;
+      color: var(--danger);
+      display: none;
+    }
+
+    .status-msg.visible {
+      display: block;
+    }
+
+    .fallback-box {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .fallback-box.visible {
+      display: block;
+    }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #8f847c;
+      line-height: 1.45;
+    }
+
+    .footer a {
+      color: var(--gold-soft);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">Груминг-салон • Элвис Пёсли</div>
+    <h1>Как прошёл ваш визит?</h1>
+    <p class="subtitle">Нам очень важно мнение каждого гостя. Выберите оценку, чтобы продолжить:</p>
+
+    <div class="stars" role="group" aria-label="Оценка визита от 1 до 5 звёзд">
+      <button type="button" class="star-btn" data-rate="1" aria-label="1 звезда">★</button>
+      <button type="button" class="star-btn" data-rate="2" aria-label="2 звезды">★</button>
+      <button type="button" class="star-btn" data-rate="3" aria-label="3 звезды">★</button>
+      <button type="button" class="star-btn" data-rate="4" aria-label="4 звезды">★</button>
+      <button type="button" class="star-btn" data-rate="5" aria-label="5 звёзд">★</button>
+    </div>
+    <div class="rating-hint" id="ratingHint">Нажмите на звёздочку</div>
+
+    <section class="panel" id="panelPositive">
+      <h2>Спасибо за высокую оценку! 💛</h2>
+      <p>Нам безумно приятно! Пожалуйста, оставьте пару слов на карте — это очень помогает нашему салону.</p>
+      <a class="btn btn-primary" href="https://yandex.ru/maps/org/elvis_pyosli/118049806045/reviews/?add-review=true" target="_blank" rel="noopener">
+        📍 Оставить отзыв на Яндекс Картах
+      </a>
+      <a class="btn btn-secondary" href="https://2gis.ru/spb/search/%D0%AD%D0%BB%D0%B2%D0%B8%D1%81%20%D0%9F%D1%91%D1%81%D0%BB%D0%B8/firm/70000001105807277/tab/reviews" target="_blank" rel="noopener">
+        🗺 Оставить отзыв в 2ГИС
+      </a>
+      <div class="gift-note">
+        🎁 Покажите опубликованный честный отзыв мастеру или администратору и получите приятный комплимент для питомца!
+      </div>
+    </section>
+
+    <section class="panel" id="panelFeedback">
+      <h2>Нам жаль, что не всё идеально</h2>
+      <p>Напишите напрямую руководителю салона — мы разберём ситуацию и обязательно всё исправим.</p>
+      <form id="feedbackForm">
+        <div class="field">
+          <label for="petInput">Кличка питомца / порода или услуга</label>
+          <input id="petInput" type="text" maxlength="120" placeholder="Например: Шпиц Ричи, комплекс" />
+        </div>
+        <div class="field">
+          <label for="phoneInput">Телефон или контакт для ответа</label>
+          <input id="phoneInput" type="tel" maxlength="60" placeholder="+7 (___) ___-__-__" />
+        </div>
+        <div class="field">
+          <label for="commentInput">Что пошло не так?</label>
+          <textarea id="commentInput" maxlength="1500" placeholder="Расскажите подробнее, чтобы мы могли помочь..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Отправить руководителю</button>
+      </form>
+      <div class="status-msg" id="statusMsg"></div>
+      <div class="fallback-box" id="fallbackBox">
+        <a class="btn btn-secondary" id="waFallback" href="https://wa.me/79623445402" target="_blank" rel="noopener">💬 Написать в WhatsApp руководителю</a>
+        <a class="btn btn-secondary" href="tel:+79623445402">📞 Позвонить +7 (962) 344-54-02</a>
+      </div>
+    </section>
+
+    <section class="panel" id="panelSent">
+      <h2>Спасибо за обратную связь!</h2>
+      <p>Ваше сообщение уже отправлено руководителю салона «Элвис Пёсли». Мы внимательно изучим детали и свяжемся с вами в ближайшее время.</p>
+      <a class="btn btn-secondary" href="https://elvispesley.ru/">Вернуться на сайт салона</a>
+    </section>
+
+    <div class="footer">
+      Санкт-Петербург, Средний пр. В.О., д. 46 • <a href="tel:+79623445402">+7 (962) 344-54-02</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const API_URL = "https://elvispesley-bot.dimasik10111998.workers.dev/api/review";
+      const hints = {
+        1: "1 звезда — очень жаль, расскажите, что случилось",
+        2: "2 звезды — подскажите, что нам нужно исправить",
+        3: "3 звезды — чего не хватило до идеала?",
+        4: "4 звезды — спасибо! Что можно сделать ещё лучше?",
+        5: "5 звёзд — ура! Спасибо за доверие!"
+      };
+
+      let currentRating = 0;
+      const stars = Array.from(document.querySelectorAll(".star-btn"));
+      const hintEl = document.getElementById("ratingHint");
+      const panelPositive = document.getElementById("panelPositive");
+      const panelFeedback = document.getElementById("panelFeedback");
+      const panelSent = document.getElementById("panelSent");
+      const form = document.getElementById("feedbackForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const statusMsg = document.getElementById("statusMsg");
+      const fallbackBox = document.getElementById("fallbackBox");
+      const waFallback = document.getElementById("waFallback");
+
+      function selectRating(rate) {
+        currentRating = rate;
+        stars.forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.rate) <= rate);
+        });
+        hintEl.textContent = hints[rate] || "";
+        panelSent.classList.remove("visible");
+        if (rate === 5) {
+          panelFeedback.classList.remove("visible");
+          panelPositive.classList.add("visible");
+        } else {
+          panelPositive.classList.remove("visible");
+          panelFeedback.classList.add("visible");
+        }
+      }
+
+      stars.forEach((btn) => {
+        btn.addEventListener("click", () => selectRating(Number(btn.dataset.rate)));
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pet = document.getElementById("petInput").value.trim();
+        const phone = document.getElementById("phoneInput").value.trim();
+        const comment = document.getElementById("commentInput").value.trim();
+
+        statusMsg.classList.remove("visible");
+        fallbackBox.classList.remove("visible");
+
+        if (!comment && !phone) {
+          statusMsg.textContent = "Пожалуйста, напишите комментарий или оставьте контакт.";
+          statusMsg.classList.add("visible");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Отправляем...";
+
+        try {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              rating: currentRating || 1,
+              pet,
+              phone,
+              comment
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error("server_error");
+          panelFeedback.classList.remove("visible");
+          panelSent.classList.add("visible");
+        } catch (err) {
+          const waText = encodeURIComponent(
+            `Оценка: ${currentRating || 1}/5\nПитомец: ${pet || "-"}\nКонтакт: ${phone || "-"}\nОтзыв: ${comment}`
+          );
+          waFallback.href = `https://wa.me/79623445402?text=${waText}`;
+          statusMsg.textContent = "Не удалось отправить форму автоматически — пожалуйста, напишите напрямую в WhatsApp или позвоните:";
+          statusMsg.classList.add("visible");
+          fallbackBox.classList.add("visible");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Отправить руководителю";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
