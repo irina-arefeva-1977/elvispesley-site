@@ -584,11 +584,31 @@
   };
 
   const downloadCanvasPng = (canvas, code) => {
-    try {
+    const filename = `${(code || "elvis-pesley").replace(/[^a-zA-Z0-9_-]/g, "_")}.png`;
+    const trigger = (href, revoke) => {
       const link = document.createElement("a");
-      link.download = `${(code || "elvis-pesley").replace(/[^a-zA-Z0-9_-]/g, "_")}.png`;
-      link.href = canvas.toDataURL("image/png");
+      link.download = filename;
+      link.href = href;
+      link.style.display = "none";
+      document.body.appendChild(link);
       link.click();
+      setTimeout(() => {
+        if (link.parentNode) link.parentNode.removeChild(link);
+        if (revoke) URL.revokeObjectURL(href);
+      }, 1500);
+    };
+    try {
+      if (canvas.toBlob) {
+        canvas.toBlob((blob) => {
+          if (blob) {
+            trigger(URL.createObjectURL(blob), true);
+          } else {
+            trigger(canvas.toDataURL("image/png"), false);
+          }
+        }, "image/png");
+      } else {
+        trigger(canvas.toDataURL("image/png"), false);
+      }
     } catch (err) {
       alert("Не удалось сохранить PNG: " + err.message);
     }

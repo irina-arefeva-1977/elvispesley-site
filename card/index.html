@@ -85,7 +85,7 @@
       box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
     }
 
-    canvas {
+    #cardImg {
       display: block;
       width: 100%;
       height: auto;
@@ -94,7 +94,7 @@
 
     .actions {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 10px;
       margin-top: 16px;
     }
@@ -113,6 +113,11 @@
       text-decoration: none;
     }
 
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     .btn-gold {
       background: linear-gradient(135deg, #d4af37, #f3dc84);
       color: #190c29;
@@ -122,6 +127,14 @@
       background: rgba(255, 255, 255, 0.08);
       color: var(--cream);
       border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .action-status {
+      margin-top: 12px;
+      min-height: 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--gold-hi);
     }
 
     .state-msg {
@@ -135,10 +148,10 @@
     }
 
     .hint {
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 12.5px;
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.5;
     }
   </style>
 </head>
@@ -153,17 +166,28 @@
       </div>
 
       <div class="canvas-box">
-        <canvas id="cardCanvas" width="1600" height="960"></canvas>
+        <canvas id="cardCanvas" width="1600" height="960" style="display:none;"></canvas>
+        <img id="cardImg" alt="Сертификат Элвис Пёсли" />
       </div>
 
-      <div class="actions">
+      <div id="tgActions" class="actions" style="display:none;">
+        <button type="button" id="sendPhotoBtn" class="btn btn-gold">📩 Прислать картинку в чат</button>
+        <button type="button" id="sendDocBtn" class="btn btn-outline">📄 Файл PNG без сжатия</button>
+        <button type="button" id="tgShareBtn" class="btn btn-outline">📤 Поделиться в Telegram</button>
+        <button type="button" id="openBrowserBtn" class="btn btn-outline">🌐 Открыть в браузере</button>
+        <button type="button" id="tgCopyBtn" class="btn btn-outline">🔗 Скопировать ссылку</button>
+      </div>
+
+      <div id="webActions" class="actions" style="display:none;">
         <button type="button" id="downloadBtn" class="btn btn-gold">⬇️ Скачать PNG (1600×960)</button>
         <button type="button" id="shareBtn" class="btn btn-outline">📤 Поделиться</button>
         <button type="button" id="copyLinkBtn" class="btn btn-outline">🔗 Скопировать ссылку</button>
       </div>
 
+      <div id="actionStatus" class="action-status" aria-live="polite"></div>
+
       <p class="hint">
-        Покажите эту карточку или QR-код администратору при визите.<br />
+        💡 Картинку выше можно также зажать пальцем (или нажать правой кнопкой на ПК), чтобы сохранить или скопировать.<br />
         Санкт-Петербург, Средний пр. В.О., д. 46 • +7 (962) 344-54-02 • @elvispesley_bot
       </p>
     </div>
@@ -175,11 +199,13 @@
     (function () {
       const API_BASE = "https://elvispesley-bot.dimasik10111998.workers.dev";
       const R = window.ElvisCardRenderer;
+      const tgApp = window.Telegram && window.Telegram.WebApp;
+      const inTelegram = Boolean(tgApp && tgApp.initData);
 
-      if (window.Telegram && window.Telegram.WebApp) {
+      if (tgApp) {
         try {
-          window.Telegram.WebApp.ready();
-          window.Telegram.WebApp.expand();
+          tgApp.ready();
+          tgApp.expand();
         } catch (_) {}
       }
 
@@ -189,6 +215,8 @@
       const cardView = document.getElementById("cardView");
       const statusBadge = document.getElementById("statusBadge");
       const canvas = document.getElementById("cardCanvas");
+      const cardImg = document.getElementById("cardImg");
+      const actionStatus = document.getElementById("actionStatus");
 
       if (!code) {
         loadingBox.innerHTML = "❌ Не указан код сертификата. Откройте ссылку из бота @elvispesley_bot.";
@@ -197,14 +225,78 @@
 
       let currentCert = null;
 
+      function setStatus(msg) {
+        actionStatus.textContent = msg || "";
+      }
+
       function drawCurrent() {
         if (currentCert && R) {
           R.renderRecordCanvas(canvas, currentCert);
+          try {
+            cardImg.src = canvas.toDataURL("image/png");
+          } catch (_) {}
         }
       }
 
       if (R) {
         R.onLogoReady(drawCurrent);
+      }
+
+      async function copyTextSafe(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function sendToChat(mode, btn) {
+        if (!currentCert || !inTelegram) return;
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "⏳ Отправляем...";
+        setStatus("");
+        try {
+          drawCurrent();
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+          if (!blob) throw new Error("Не удалось сформировать PNG");
+
+          const fd = new FormData();
+          fd.append("initData", tgApp.initData);
+          fd.append("code", currentCert.code);
+          fd.append("mode", mode);
+          fd.append("photo", blob, `${currentCert.code}.png`);
+
+          const res = await fetch(`${API_BASE}/api/send_card_photo`, { method: "POST", body: fd });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || "Ошибка отправки");
+
+          setStatus(
+            mode === "document"
+              ? "✅ Оригинал PNG (1600×960) отправлен вам в чат @elvispesley_bot!"
+              : "✅ Картинка отправлена вам в чат @elvispesley_bot! Можете переслать её клиенту."
+          );
+        } catch (err) {
+          setStatus("⚠ Не удалось отправить в чат: " + err.message + ". Нажмите «🌐 Открыть в браузере».");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
       }
 
       fetch(`${API_BASE}/api/card?code=${encodeURIComponent(code)}`)
@@ -217,6 +309,7 @@
           currentCert = data.cert;
           loadingBox.style.display = "none";
           cardView.style.display = "block";
+          document.getElementById(inTelegram ? "tgActions" : "webActions").style.display = "grid";
 
           const isUsed = currentCert.status === "used";
           statusBadge.className = `status-pill ${isUsed ? "status-used" : "status-active"}`;
@@ -230,10 +323,43 @@
           loadingBox.innerHTML = "⚠ Не удалось загрузить сертификат. Проверьте подключение к интернету и обновите страницу.";
         });
 
+      // Кнопки внутри Telegram Mini App
+      document.getElementById("sendPhotoBtn").addEventListener("click", function () {
+        sendToChat("photo", this);
+      });
+
+      document.getElementById("sendDocBtn").addEventListener("click", function () {
+        sendToChat("document", this);
+      });
+
+      document.getElementById("tgShareBtn").addEventListener("click", () => {
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent("Подарочный сертификат в груминг-салон «Элвис Пёсли»")}`;
+        if (tgApp && tgApp.openTelegramLink) {
+          tgApp.openTelegramLink(shareUrl);
+        } else {
+          window.open(shareUrl, "_blank");
+        }
+      });
+
+      document.getElementById("openBrowserBtn").addEventListener("click", () => {
+        if (tgApp && tgApp.openLink) {
+          tgApp.openLink(window.location.href);
+        } else {
+          window.open(window.location.href, "_blank");
+        }
+      });
+
+      document.getElementById("tgCopyBtn").addEventListener("click", async () => {
+        const ok = await copyTextSafe(window.location.href);
+        setStatus(ok ? "✅ Ссылка скопирована!" : "Скопируйте ссылку: " + window.location.href);
+      });
+
+      // Кнопки в обычном браузере
       document.getElementById("downloadBtn").addEventListener("click", () => {
         if (!currentCert) return;
         drawCurrent();
         R.downloadCanvasPng(canvas, currentCert.code);
+        setStatus("✅ Скачивание PNG запущено!");
       });
 
       document.getElementById("shareBtn").addEventListener("click", async () => {
@@ -258,19 +384,13 @@
             return;
           } catch (_) {}
         }
-        R.downloadCanvasPng(canvas, currentCert.code);
+        const ok = await copyTextSafe(url);
+        setStatus(ok ? "✅ Ссылка скопирована — можно вставить в любой чат!" : "Скопируйте ссылку: " + url);
       });
 
       document.getElementById("copyLinkBtn").addEventListener("click", async () => {
-        const url = window.location.href;
-        try {
-          await navigator.clipboard.writeText(url);
-          const btn = document.getElementById("copyLinkBtn");
-          btn.textContent = "✅ Ссылка скопирована!";
-          setTimeout(() => { btn.textContent = "🔗 Скопировать ссылку"; }, 3000);
-        } catch (_) {
-          prompt("Скопируйте ссылку:", url);
-        }
+        const ok = await copyTextSafe(window.location.href);
+        setStatus(ok ? "✅ Ссылка скопирована!" : "Скопируйте ссылку: " + window.location.href);
       });
     })();
   </script>
