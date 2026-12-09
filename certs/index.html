@@ -4,11 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://elvispesley-bot.dimasik10111998.workers.dev;">
   <title>Сертификаты и Скидки «Элвис Пёсли» — Выдача и учёт</title>
   <link rel="icon" type="image/jpeg" href="img/logo-3d.jpg">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#140824">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <header class="app-header">
@@ -21,9 +25,9 @@
         </div>
       </div>
       <nav class="nav-tabs" role="tablist">
-        <button type="button" class="nav-tab is-active" data-view="issueView">✨ Подарочный</button>
-        <button type="button" class="nav-tab" data-view="discountView">🎟 Скидка по датам</button>
-        <button type="button" class="nav-tab" data-view="ledgerView">📋 Учёт (<span id="countBadge">0</span>)</button>
+        <button type="button" class="nav-tab is-active" role="tab" aria-selected="true" data-view="issueView">✨ Подарочный</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="discountView">🎟 Скидка по датам</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="ledgerView">📋 Учёт (<span id="countBadge">0</span>)</button>
       </nav>
       <div class="cloud-controls">
         <span id="cloudStatus" class="cloud-badge cloud-badge--off">🔒 Введите ключ</span>
@@ -49,7 +53,7 @@
 
   <main class="container main-wrap">
     <!-- ВКЛАДКА 1: ВЫДАТЬ ПОДАРОЧНЫЙ СЕРТИФИКАТ -->
-    <section id="issueView" class="view is-active">
+    <section id="issueView" class="view is-active" role="tabpanel">
       <div class="issue-grid">
         <form id="certForm" class="card form-card">
           <h2>Новый подарочный сертификат</h2>
@@ -131,7 +135,7 @@
     </section>
 
     <!-- ВКЛАДКА 2: СКИДКА ПРИ ПОСЕЩЕНИИ В ОПРЕДЕЛЁННЫЕ ДАТЫ -->
-    <section id="discountView" class="view">
+    <section id="discountView" class="view" role="tabpanel">
       <div class="issue-grid">
         <form id="discForm" class="card form-card">
           <h2>Сертификат на скидку по датам</h2>
@@ -218,7 +222,7 @@
     </section>
 
     <!-- ВКЛАДКА 3: ЕДИНЫЙ УЧЁТ СЕРТИФИКАТОВ И СКИДОК -->
-    <section id="ledgerView" class="view">
+    <section id="ledgerView" class="view" role="tabpanel">
       <div class="stats-grid">
         <div class="stat-box card">
           <div class="stat-label">Всего выдано (сертификаты + скидки)</div>
@@ -252,10 +256,8 @@
           <button type="button" id="cloudUploadLocalBtn" class="btn-outline btn-sm" style="display:none;">☁️ Выгрузить локальные в облако</button>
           <button type="button" id="exportCsvBtn" class="btn-outline btn-sm">📊 Выгрузить в Excel / Google Таблицы (.CSV)</button>
           <button type="button" id="exportJsonBtn" class="btn-outline btn-sm">💾 Сохранить базу для бота / переноса (.JSON)</button>
-          <label class="btn-outline btn-sm file-label">
-            📂 Загрузить базу (.JSON)
-            <input id="importJsonInput" type="file" accept=".json,application/json" hidden>
-          </label>
+          <button type="button" id="importJsonBtn" class="btn-outline btn-sm">📂 Загрузить базу (.JSON)</button>
+          <input id="importJsonInput" type="file" accept=".json,application/json" hidden>
         </div>
       </div>
 
@@ -263,8 +265,8 @@
     </section>
   </main>
 
-  <script src="qrcode.js?v=2"></script>
-  <script src="card-renderer.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="qrcode.js?v=3"></script>
+  <script src="card-renderer.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

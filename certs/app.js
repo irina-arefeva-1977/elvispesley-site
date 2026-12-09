@@ -426,9 +426,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Переключение вкладок
   document.querySelectorAll(".nav-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
-      document.querySelectorAll(".nav-tab").forEach((t) => t.classList.remove("is-active"));
+      document.querySelectorAll(".nav-tab").forEach((t) => {
+        t.classList.remove("is-active");
+        t.setAttribute("aria-selected", "false");
+      });
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("is-active"));
       tab.classList.add("is-active");
+      tab.setAttribute("aria-selected", "true");
       document.getElementById(tab.dataset.view).classList.add("is-active");
     });
   });
@@ -766,6 +770,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   // Импорт JSON
+  const importJsonBtn = document.getElementById("importJsonBtn");
+  if (importJsonBtn) {
+    importJsonBtn.addEventListener("click", () => {
+      document.getElementById("importJsonInput").click();
+    });
+  }
+
   document.getElementById("importJsonInput").addEventListener("change", (e) => {
     const file = e.target.files[0];
     e.target.value = "";

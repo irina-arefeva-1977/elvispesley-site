@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mc.yandex.ru; connect-src https://elvispesley-bot.dimasik10111998.workers.dev https://mc.yandex.ru;" />
   <title>Оцените визит — Элвис Пёсли</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(114951646,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});</script>
   <style>
     :root {
       --bg: #120e10;
@@ -282,21 +284,21 @@
     <p class="subtitle">Нам очень важно мнение каждого гостя. Выберите оценку, чтобы продолжить:</p>
 
     <div class="stars" role="group" aria-label="Оценка визита от 1 до 5 звёзд">
-      <button type="button" class="star-btn" data-rate="1" aria-label="1 звезда">★</button>
-      <button type="button" class="star-btn" data-rate="2" aria-label="2 звезды">★</button>
-      <button type="button" class="star-btn" data-rate="3" aria-label="3 звезды">★</button>
-      <button type="button" class="star-btn" data-rate="4" aria-label="4 звезды">★</button>
-      <button type="button" class="star-btn" data-rate="5" aria-label="5 звёзд">★</button>
+      <button type="button" class="star-btn" data-rate="1" aria-label="1 звезда" aria-pressed="false">★</button>
+      <button type="button" class="star-btn" data-rate="2" aria-label="2 звезды" aria-pressed="false">★</button>
+      <button type="button" class="star-btn" data-rate="3" aria-label="3 звезды" aria-pressed="false">★</button>
+      <button type="button" class="star-btn" data-rate="4" aria-label="4 звезды" aria-pressed="false">★</button>
+      <button type="button" class="star-btn" data-rate="5" aria-label="5 звёзд" aria-pressed="false">★</button>
     </div>
-    <div class="rating-hint" id="ratingHint">Нажмите на звёздочку</div>
+    <div class="rating-hint" id="ratingHint" aria-live="polite">Нажмите на звёздочку</div>
 
     <section class="panel" id="panelPositive">
       <h2>Спасибо за высокую оценку! 💛</h2>
       <p>Нам безумно приятно! Пожалуйста, оставьте пару слов на карте — это очень помогает нашему салону.</p>
-      <a class="btn btn-primary" href="https://yandex.ru/maps/org/elvis_pyosli/118049806045/reviews/?add-review=true" target="_blank" rel="noopener noreferrer">
+      <a class="btn btn-primary" id="yaReviewBtn" href="https://yandex.ru/maps/org/elvis_pyosli/118049806045/reviews/?add-review=true" target="_blank" rel="noopener noreferrer">
         📍 Оставить отзыв на Яндекс Картах
       </a>
-      <a class="btn btn-secondary" href="https://2gis.ru/spb/search/%D0%AD%D0%BB%D0%B2%D0%B8%D1%81%20%D0%9F%D1%91%D1%81%D0%BB%D0%B8/firm/70000001105807277/tab/reviews" target="_blank" rel="noopener noreferrer">
+      <a class="btn btn-secondary" id="gisReviewBtn" href="https://2gis.ru/spb/search/%D0%AD%D0%BB%D0%B2%D0%B8%D1%81%20%D0%9F%D1%91%D1%81%D0%BB%D0%B8/firm/70000001105807277/tab/reviews" target="_blank" rel="noopener noreferrer">
         🗺 Оставить отзыв в 2ГИС
       </a>
     </section>
@@ -319,7 +321,7 @@
         </div>
         <button type="submit" class="btn btn-primary" id="submitBtn">Отправить руководителю</button>
       </form>
-      <div class="status-msg" id="statusMsg"></div>
+      <div class="status-msg" id="statusMsg" aria-live="polite"></div>
       <div class="fallback-box" id="fallbackBox">
         <a class="btn btn-secondary" id="waFallback" href="https://wa.me/79623445402" target="_blank" rel="noopener noreferrer">💬 Написать в WhatsApp руководителю</a>
         <a class="btn btn-secondary" href="tel:+79623445402">📞 Позвонить +7 (962) 344-54-02</a>
@@ -369,19 +371,29 @@
       const feedbackTitle = document.getElementById("feedbackTitle");
       const feedbackLead = document.getElementById("feedbackLead");
 
+      function reachGoal(name) {
+        if (typeof window.ym === "function") {
+          try { window.ym(114951646, "reachGoal", name); } catch (_) {}
+        }
+      }
+
       function selectRating(rate) {
         currentRating = rate;
         stars.forEach((btn) => {
-          btn.classList.toggle("active", Number(btn.dataset.rate) <= rate);
+          const on = Number(btn.dataset.rate) <= rate;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-pressed", Number(btn.dataset.rate) === rate ? "true" : "false");
         });
         hintEl.textContent = hints[rate] || "";
         panelSent.classList.remove("visible");
         statusMsg.classList.remove("visible");
         fallbackBox.classList.remove("visible");
         if (rate === 5) {
+          reachGoal("review_star_5");
           panelFeedback.classList.remove("visible");
           panelPositive.classList.add("visible");
         } else {
+          reachGoal("review_star_low");
           if (rate === 4) {
             feedbackTitle.textContent = "Спасибо за хорошую оценку!";
             feedbackLead.textContent = "Подскажите руководителю, чего не хватило до твёрдой пятёрки — нам важно стать ещё лучше.";
@@ -393,6 +405,9 @@
           panelFeedback.classList.add("visible");
         }
       }
+
+      document.getElementById("yaReviewBtn").addEventListener("click", () => reachGoal("review_click_yandex"));
+      document.getElementById("gisReviewBtn").addEventListener("click", () => reachGoal("review_click_2gis"));
 
       stars.forEach((btn) => {
         btn.addEventListener("click", () => selectRating(Number(btn.dataset.rate)));
@@ -433,6 +448,7 @@
           clearTimeout(timer);
           const data = await res.json();
           if (!res.ok || !data.ok) throw new Error("server_error");
+          reachGoal("review_feedback_sent");
           form.reset();
           panelFeedback.classList.remove("visible");
           panelSent.classList.add("visible");
@@ -451,5 +467,6 @@
       });
     })();
   </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/114951646" style="position:absolute;left:-9999px;" alt="" /></div></noscript>
 </body>
 </html>
