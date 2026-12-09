@@ -193,14 +193,15 @@
     </div>
   </main>
 
-  <script src="qrcode.js"></script>
-  <script src="card-renderer.js"></script>
+  <script src="qrcode.js?v=2"></script>
+  <script src="card-renderer.js?v=2"></script>
   <script>
     (function () {
       const API_BASE = "https://elvispesley-bot.dimasik10111998.workers.dev";
       const R = window.ElvisCardRenderer;
       const tgApp = window.Telegram && window.Telegram.WebApp;
-      const inTelegram = Boolean(tgApp && tgApp.initData);
+      const inTelegramMiniApp = Boolean(tgApp && tgApp.initData);
+      const inTelegramInApp = !inTelegramMiniApp && /Telegram/i.test(navigator.userAgent || "");
 
       if (tgApp) {
         try {
@@ -266,7 +267,7 @@
       }
 
       async function sendToChat(mode, btn) {
-        if (!currentCert || !inTelegram) return;
+        if (!currentCert || !inTelegramMiniApp) return;
         const origText = btn.textContent;
         btn.disabled = true;
         btn.textContent = "⏳ Отправляем...";
@@ -299,29 +300,66 @@
         }
       }
 
-      fetch(`${API_BASE}/api/card?code=${encodeURIComponent(code)}`)
-        .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
-        .then(({ ok, data }) => {
-          if (!ok || !data.ok || !data.cert) {
-            loadingBox.innerHTML = `❌ Сертификат с кодом <strong>${code}</strong> не найден в базе «Элвис Пёсли».`;
-            return;
-          }
-          currentCert = data.cert;
-          loadingBox.style.display = "none";
-          cardView.style.display = "block";
-          document.getElementById(inTelegram ? "tgActions" : "webActions").style.display = "grid";
+      function loadCard() {
+        loadingBox.textContent = "Загружаем ваш сертификат «Элвис Пёсли»...";
+        fetch(`${API_BASE}/api/card?code=${encodeURIComponent(code)}`)
+          .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+          .then(({ ok, data }) => {
+            if (!ok || !data.ok || !data.cert) {
+              loadingBox.textContent = "";
+              loadingBox.append("❌ Сертификат с кодом ");
+              const strong = document.createElement("strong");
+              strong.textContent = code;
+              loadingBox.appendChild(strong);
+              loadingBox.append(" не найден в базе «Элвис Пёсли».");
+              return;
+            }
+            currentCert = data.cert;
+            const isDisc = (currentCert.type || "gift") === "discount";
+            document.title = isDisc
+              ? `Купон на скидку «Элвис Пёсли» (${currentCert.code})`
+              : `Подарочный сертификат «Элвис Пёсли» (${currentCert.code})`;
 
-          const isUsed = currentCert.status === "used";
-          statusBadge.className = `status-pill ${isUsed ? "status-used" : "status-active"}`;
-          statusBadge.textContent = isUsed
-            ? `☑ Использован (${R.formatRuDate(currentCert.usedDate)})`
-            : "✅ Активен";
+            loadingBox.style.display = "none";
+            cardView.style.display = "block";
+            document.getElementById(inTelegramMiniApp ? "tgActions" : "webActions").style.display = "grid";
 
-          drawCurrent();
-        })
-        .catch(() => {
-          loadingBox.innerHTML = "⚠ Не удалось загрузить сертификат. Проверьте подключение к интернету и обновите страницу.";
-        });
+            const eff = currentCert.effectiveStatus || (R ? R.getCertEffectiveStatus(currentCert) : currentCert.status);
+            if (eff === "used") {
+              statusBadge.className = "status-pill status-used";
+              statusBadge.textContent = currentCert.usedDate
+                ? `☑ Использован (${R.formatRuDate(currentCert.usedDate)})`
+                : "☑ Использован";
+            } else if (eff === "expired") {
+              statusBadge.className = "status-pill status-used";
+              statusBadge.textContent = `⌛ Срок истёк (${R.formatRuDate(currentCert.expires || currentCert.validTo)})`;
+            } else if (eff === "scheduled") {
+              statusBadge.className = "status-pill status-used";
+              statusBadge.textContent = `⏳ Действует с ${R.formatRuDate(currentCert.validFrom)}`;
+            } else {
+              statusBadge.className = "status-pill status-active";
+              statusBadge.textContent = "✅ Активен";
+            }
+
+            if (inTelegramInApp) {
+              setStatus("💡 Встроенный браузер Telegram может блокировать кнопку «Скачать». Зажмите картинку пальцем или откройте страницу в обычном браузере.");
+            }
+            drawCurrent();
+          })
+          .catch(() => {
+            loadingBox.textContent = "⚠ Не удалось загрузить сертификат. Проверьте интернет и попробуйте снова. ";
+            const retryBtn = document.createElement("button");
+            retryBtn.type = "button";
+            retryBtn.className = "btn btn-outline";
+            retryBtn.style.marginTop = "14px";
+            retryBtn.textContent = "🔄 Повторить";
+            retryBtn.addEventListener("click", loadCard);
+            loadingBox.appendChild(document.createElement("br"));
+            loadingBox.appendChild(retryBtn);
+          });
+      }
+
+      loadCard();
 
       // Кнопки внутри Telegram Mini App
       document.getElementById("sendPhotoBtn").addEventListener("click", function () {
@@ -333,7 +371,11 @@
       });
 
       document.getElementById("tgShareBtn").addEventListener("click", () => {
-        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent("Подарочный сертификат в груминг-салон «Элвис Пёсли»")}`;
+        const isDisc = currentCert && (currentCert.type || "gift") === "discount";
+        const shareTxt = isDisc
+          ? "Пригласительный купон на скидку в груминг-салон «Элвис Пёсли»"
+          : "Подарочный сертификат в груминг-салон «Элвис Пёсли»";
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(shareTxt)}`;
         if (tgApp && tgApp.openTelegramLink) {
           tgApp.openTelegramLink(shareUrl);
         } else {
@@ -366,23 +408,27 @@
         if (!currentCert) return;
         drawCurrent();
         const url = window.location.href;
+        const isDisc = (currentCert.type || "gift") === "discount";
+        const shareTitle = isDisc ? `Купон на скидку «Элвис Пёсли» (${currentCert.code})` : `Сертификат «Элвис Пёсли» (${currentCert.code})`;
+        const shareText = isDisc ? "Пригласительный купон на скидку в груминг-салон «Элвис Пёсли»" : "Подарочный сертификат в груминг-салон «Элвис Пёсли»";
+
         if (navigator.share) {
           try {
             const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
             const file = new File([blob], `${currentCert.code}.png`, { type: "image/png" });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({
-                title: `Сертификат «Элвис Пёсли» (${currentCert.code})`,
-                text: `Подарочный сертификат в груминг-салон «Элвис Пёсли»`,
-                files: [file],
-              });
+              await navigator.share({ title: shareTitle, text: shareText, files: [file] });
               return;
             }
-          } catch (_) {}
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
           try {
-            await navigator.share({ title: `Сертификат «Элвис Пёсли»`, url });
+            await navigator.share({ title: shareTitle, url });
             return;
-          } catch (_) {}
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
         }
         const ok = await copyTextSafe(url);
         setStatus(ok ? "✅ Ссылка скопирована — можно вставить в любой чат!" : "Скопируйте ссылку: " + url);

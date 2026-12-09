@@ -96,7 +96,7 @@
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.04);
-      color: #6b615d;
+      color: #9e938d;
       font-size: 30px;
       line-height: 1;
       cursor: pointer;
@@ -293,20 +293,17 @@
     <section class="panel" id="panelPositive">
       <h2>Спасибо за высокую оценку! 💛</h2>
       <p>Нам безумно приятно! Пожалуйста, оставьте пару слов на карте — это очень помогает нашему салону.</p>
-      <a class="btn btn-primary" href="https://yandex.ru/maps/org/elvis_pyosli/118049806045/reviews/?add-review=true" target="_blank" rel="noopener">
+      <a class="btn btn-primary" href="https://yandex.ru/maps/org/elvis_pyosli/118049806045/reviews/?add-review=true" target="_blank" rel="noopener noreferrer">
         📍 Оставить отзыв на Яндекс Картах
       </a>
-      <a class="btn btn-secondary" href="https://2gis.ru/spb/search/%D0%AD%D0%BB%D0%B2%D0%B8%D1%81%20%D0%9F%D1%91%D1%81%D0%BB%D0%B8/firm/70000001105807277/tab/reviews" target="_blank" rel="noopener">
+      <a class="btn btn-secondary" href="https://2gis.ru/spb/search/%D0%AD%D0%BB%D0%B2%D0%B8%D1%81%20%D0%9F%D1%91%D1%81%D0%BB%D0%B8/firm/70000001105807277/tab/reviews" target="_blank" rel="noopener noreferrer">
         🗺 Оставить отзыв в 2ГИС
       </a>
-      <div class="gift-note">
-        🎁 Покажите опубликованный честный отзыв мастеру или администратору и получите приятный комплимент для питомца!
-      </div>
     </section>
 
     <section class="panel" id="panelFeedback">
-      <h2>Нам жаль, что не всё идеально</h2>
-      <p>Напишите напрямую руководителю салона — мы разберём ситуацию и обязательно всё исправим.</p>
+      <h2 id="feedbackTitle">Нам жаль, что не всё идеально</h2>
+      <p id="feedbackLead">Напишите напрямую руководителю салона — мы разберём ситуацию и обязательно всё исправим.</p>
       <form id="feedbackForm">
         <div class="field">
           <label for="petInput">Кличка питомца / порода или услуга</label>
@@ -317,15 +314,21 @@
           <input id="phoneInput" type="tel" maxlength="60" placeholder="+7 (___) ___-__-__" />
         </div>
         <div class="field">
-          <label for="commentInput">Что пошло не так?</label>
-          <textarea id="commentInput" maxlength="1500" placeholder="Расскажите подробнее, чтобы мы могли помочь..." required></textarea>
+          <label for="commentInput">Что можно улучшить?</label>
+          <textarea id="commentInput" maxlength="1200" placeholder="Расскажите подробнее, чтобы мы могли помочь..."></textarea>
         </div>
         <button type="submit" class="btn btn-primary" id="submitBtn">Отправить руководителю</button>
       </form>
       <div class="status-msg" id="statusMsg"></div>
       <div class="fallback-box" id="fallbackBox">
-        <a class="btn btn-secondary" id="waFallback" href="https://wa.me/79623445402" target="_blank" rel="noopener">💬 Написать в WhatsApp руководителю</a>
+        <a class="btn btn-secondary" id="waFallback" href="https://wa.me/79623445402" target="_blank" rel="noopener noreferrer">💬 Написать в WhatsApp руководителю</a>
         <a class="btn btn-secondary" href="tel:+79623445402">📞 Позвонить +7 (962) 344-54-02</a>
+      </div>
+      <div style="margin-top:14px;text-align:center;font-size:13px;color:var(--muted);">
+        Также вы всегда можете оставить публичный отзыв на
+        <a href="https://yandex.ru/maps/org/elvis_pyosli/118049806045/reviews/?add-review=true" target="_blank" rel="noopener noreferrer" style="color:var(--gold-soft);">Яндекс Картах</a>
+        или
+        <a href="https://2gis.ru/spb/search/%D0%AD%D0%BB%D0%B2%D0%B8%D1%81%20%D0%9F%D1%91%D1%81%D0%BB%D0%B8/firm/70000001105807277/tab/reviews" target="_blank" rel="noopener noreferrer" style="color:var(--gold-soft);">2ГИС</a>.
       </div>
     </section>
 
@@ -363,6 +366,9 @@
       const fallbackBox = document.getElementById("fallbackBox");
       const waFallback = document.getElementById("waFallback");
 
+      const feedbackTitle = document.getElementById("feedbackTitle");
+      const feedbackLead = document.getElementById("feedbackLead");
+
       function selectRating(rate) {
         currentRating = rate;
         stars.forEach((btn) => {
@@ -370,10 +376,19 @@
         });
         hintEl.textContent = hints[rate] || "";
         panelSent.classList.remove("visible");
+        statusMsg.classList.remove("visible");
+        fallbackBox.classList.remove("visible");
         if (rate === 5) {
           panelFeedback.classList.remove("visible");
           panelPositive.classList.add("visible");
         } else {
+          if (rate === 4) {
+            feedbackTitle.textContent = "Спасибо за хорошую оценку!";
+            feedbackLead.textContent = "Подскажите руководителю, чего не хватило до твёрдой пятёрки — нам важно стать ещё лучше.";
+          } else {
+            feedbackTitle.textContent = "Нам жаль, что не всё идеально";
+            feedbackLead.textContent = "Напишите напрямую руководителю салона — мы разберём ситуацию и обязательно всё исправим.";
+          }
           panelPositive.classList.remove("visible");
           panelFeedback.classList.add("visible");
         }
@@ -401,10 +416,13 @@
         submitBtn.disabled = true;
         submitBtn.textContent = "Отправляем...";
 
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 10000);
         try {
           const res = await fetch(API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
+            signal: ctrl.signal,
             body: JSON.stringify({
               rating: currentRating || 1,
               pet,
@@ -412,14 +430,16 @@
               comment
             })
           });
+          clearTimeout(timer);
           const data = await res.json();
           if (!res.ok || !data.ok) throw new Error("server_error");
+          form.reset();
           panelFeedback.classList.remove("visible");
           panelSent.classList.add("visible");
         } catch (err) {
-          const waText = encodeURIComponent(
-            `Оценка: ${currentRating || 1}/5\nПитомец: ${pet || "-"}\nКонтакт: ${phone || "-"}\nОтзыв: ${comment}`
-          );
+          clearTimeout(timer);
+          const waRaw = `Оценка: ${currentRating || 1}/5\nПитомец: ${pet || "-"}\nКонтакт: ${phone || "-"}\nОтзыв: ${comment}`;
+          const waText = encodeURIComponent(waRaw.slice(0, 900));
           waFallback.href = `https://wa.me/79623445402?text=${waText}`;
           statusMsg.textContent = "Не удалось отправить форму автоматически — пожалуйста, напишите напрямую в WhatsApp или позвоните:";
           statusMsg.classList.add("visible");

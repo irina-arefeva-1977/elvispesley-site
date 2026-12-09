@@ -27,8 +27,9 @@
       </nav>
       <div class="cloud-controls">
         <span id="cloudStatus" class="cloud-badge cloud-badge--off">🔒 Введите ключ</span>
-        <button type="button" id="cloudRefreshBtn" class="btn-outline btn-sm" title="Синхронизировать с облаком">🔄</button>
+        <button type="button" id="cloudRefreshBtn" class="btn-outline btn-sm" title="Синхронизировать с облаком" aria-label="Синхронизировать с облаком">🔄</button>
         <button type="button" id="cloudKeyBtn" class="btn-outline btn-sm">🔑 Ключ</button>
+        <button type="button" id="cloudLogoutBtn" class="btn-outline btn-sm" style="display:none;" aria-label="Выйти из облака">🚪 Выйти</button>
       </div>
     </div>
   </header>
@@ -56,7 +57,7 @@
           <div class="row-2">
             <div class="field">
               <label for="certCode">Номер сертификата</label>
-              <input id="certCode" type="text" required>
+              <input id="certCode" type="text" maxlength="32" required>
             </div>
             <div class="field">
               <label for="certExpires">Действует до</label>
@@ -80,7 +81,7 @@
           <div class="row-2">
             <div class="field">
               <label for="certTitle">Надпись на сертификате (любая сумма или услуга)</label>
-              <input id="certTitle" type="text" value="5 000 ₽" required>
+              <input id="certTitle" type="text" value="5 000 ₽" maxlength="60" required>
             </div>
             <div class="field">
               <label for="certAmount">Сумма для учёта (₽)</label>
@@ -101,7 +102,7 @@
 
           <div class="field">
             <label for="certRecipient">Для кого / кличка питомца (необязательно)</label>
-            <input id="certRecipient" type="text" placeholder="Например: для Елены и корги Марса">
+            <input id="certRecipient" type="text" maxlength="70" placeholder="Например: для Елены и корги Марса">
           </div>
 
           <div class="field">
@@ -138,11 +139,11 @@
           <div class="row-2">
             <div class="field">
               <label for="discCode">Код купона</label>
-              <input id="discCode" type="text" required>
+              <input id="discCode" type="text" maxlength="32" required>
             </div>
             <div class="field">
               <label for="discCondition">Условие действия</label>
-              <input id="discCondition" type="text" value="на полный комплекс с мытьём" required>
+              <input id="discCondition" type="text" value="на полный комплекс с мытьём" maxlength="70" required>
             </div>
           </div>
 
@@ -235,7 +236,7 @@
 
       <div class="card toolbar-card">
         <div class="toolbar-top">
-          <input id="searchInput" type="search" class="search-input" placeholder="Поиск по номеру (EP-... / SK-...), имени или телефону...">
+          <input id="searchInput" type="search" class="search-input" aria-label="Поиск сертификатов и скидок" placeholder="Поиск по номеру (EP-... / SK-...), имени или телефону...">
           <div class="filter-pills" id="typeFilters">
             <button type="button" class="pill-btn is-active" data-type="all">Все типы</button>
             <button type="button" class="pill-btn" data-type="gift">Подарочные</button>
@@ -262,8 +263,8 @@
     </section>
   </main>
 
-  <script src="qrcode.js"></script>
-  <script src="card-renderer.js"></script>
-  <script src="app.js"></script>
+  <script src="qrcode.js?v=2"></script>
+  <script src="card-renderer.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

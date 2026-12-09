@@ -411,6 +411,12 @@ document.addEventListener("DOMContentLoaded", () => {
           serviceSelect.selectedIndex = 3;
         } else if (lower.includes("сертификат")) {
           serviceSelect.selectedIndex = 6;
+        } else if (lower.includes("приведи друга")) {
+          serviceSelect.selectedIndex = 7;
+        } else if (lower.includes("день рождения")) {
+          serviceSelect.selectedIndex = 8;
+        } else if (lower.includes("сезонн")) {
+          serviceSelect.selectedIndex = 9;
         } else if (lower.includes("spa") || lower.includes("dog-n-roll")) {
           serviceSelect.selectedIndex = 2;
         } else {

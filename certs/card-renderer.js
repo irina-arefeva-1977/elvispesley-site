@@ -23,6 +23,25 @@
     }
   };
 
+  const getLocalTodayIso = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+
+  const getCertEffectiveStatus = (c) => {
+    if (!c) return "expired";
+    if (c.status === "used") return "used";
+    const today = getLocalTodayIso();
+    const vf = String(c.validFrom || "");
+    const exp = String(c.expires || c.validTo || "");
+    if (vf && /^\d{4}-\d{2}-\d{2}$/.test(vf) && today < vf) return "scheduled";
+    if (exp && /^\d{4}-\d{2}-\d{2}$/.test(exp) && today > exp) return "expired";
+    return "active";
+  };
+
   const formatRuDate = (iso) => {
     if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "—";
     const [y, m, d] = iso.split("-");
@@ -174,6 +193,7 @@
     ctx.lineWidth = 3;
     ctx.stroke();
 
+    let qrOk = false;
     if (typeof window.qrcode === "function") {
       try {
         const qr = window.qrcode(0, "M");
@@ -194,8 +214,35 @@
             }
           }
         }
+        qrOk = true;
       } catch (_) {}
     }
+    if (!qrOk) {
+      ctx.fillStyle = "#6c1872";
+      ctx.font = "700 14px 'Segoe UI', Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("QR НЕДОСТУПЕН", x + size / 2, y + size / 2 + 5);
+    }
+    ctx.restore();
+  };
+
+  const drawStatusStamp = (ctx, W, H, data) => {
+    const eff = getCertEffectiveStatus(data);
+    if (eff !== "used" && eff !== "expired") return;
+    const label = eff === "used" ? `ИСПОЛЬЗОВАН ${data.usedDate ? formatRuDate(data.usedDate) : ""}`.trim() : "СРОК ИСТЁК";
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(-0.22);
+    ctx.fillStyle = "rgba(17, 6, 29, 0.72)";
+    drawRoundedRect(ctx, -330, -68, 660, 136, 20);
+    ctx.fill();
+    ctx.strokeStyle = eff === "used" ? "#f87171" : "#fbbf24";
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillStyle = eff === "used" ? "#fca5a5" : "#fde68a";
+    ctx.font = "800 44px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(label, 0, 16, 620);
     ctx.restore();
   };
 
@@ -328,12 +375,13 @@
     const codeTxt = (data.code || "EP-K7M9-4X2Q").trim();
     const whoLine = data.recipient ? `Для кого: ${data.recipient}` : "Для любимого хвостика";
     ctx.fillStyle = goldHi;
-    ctx.font = fitFont(ctx, whoLine, "700", "'Segoe UI', Arial, sans-serif", 28, 19, 980);
-    ctx.fillText(whoLine, 96, 658);
+    ctx.font = fitFont(ctx, whoLine, "700", "'Segoe UI', Arial, sans-serif", 28, 17, 960);
+    ctx.fillText(whoLine, 96, 658, 960);
 
+    const codeLine = `Код: ${codeTxt}   •   Действует до ${formatRuDate(data.expires || data.validTo)}`;
     ctx.fillStyle = cream;
-    ctx.font = "700 22px 'Segoe UI', Arial, sans-serif";
-    ctx.fillText(`Код: ${codeTxt}   •   Действует до ${formatRuDate(data.expires)}`, 96, 704);
+    ctx.font = fitFont(ctx, codeLine, "700", "'Segoe UI', Arial, sans-serif", 22, 14, 960);
+    ctx.fillText(codeLine, 96, 704, 960);
 
     ctx.fillStyle = muted;
     ctx.font = "500 20px 'Segoe UI', Arial, sans-serif";
@@ -368,6 +416,7 @@
     ctx.fillStyle = muted;
     ctx.font = "500 19px 'Segoe UI', Arial, sans-serif";
     ctx.fillText("Ежедневно 10:00–21:00  •  Бесплатная парковка во дворе по звонку  •  @elvispesley_bot", 96, H - 56);
+    drawStatusStamp(ctx, W, H, data);
   };
 
   const drawDiscountCanvas = (canvas, data) => {
@@ -517,13 +566,11 @@
     ctx.font = fitFont(ctx, wishTxt, "italic 500", "Georgia, 'Segoe UI', sans-serif", 22, 15, condX2 - condX1 - 190);
     ctx.fillText(wishTxt, condX1 + 160, condY1 + 172);
 
+    const discFooterMax = stubX - 94 - 46;
+    const discFooterTxt = "СПб, Средний пр. В.О., д. 46  •  4 мин от м. Василеостровская  •  Парковка во дворе  •  +7 (962) 344-54-02";
     ctx.fillStyle = plumDark;
-    ctx.font = "700 19px 'Segoe UI', Arial, sans-serif";
-    ctx.fillText(
-      "СПб, Средний пр. В.О., д. 46  •  4 мин от м. Василеостровская  •  Парковка во дворе  •  +7 (962) 344-54-02",
-      94,
-      854
-    );
+    ctx.font = fitFont(ctx, discFooterTxt, "700", "'Segoe UI', Arial, sans-serif", 18, 12, discFooterMax);
+    ctx.fillText(discFooterTxt, 94, 854, discFooterMax);
 
     // Правый отрывной корешок с настоящим QR-кодом
     const stubCx = (stubX + right) / 2;
@@ -573,6 +620,7 @@
     ctx.font = "500 18px 'Segoe UI', Arial, sans-serif";
     ctx.fillText("@elvispesley_bot", stubCx, 840);
     ctx.textAlign = "left";
+    drawStatusStamp(ctx, W, H, data);
   };
 
   const renderRecordCanvas = (canvas, record) => {
@@ -616,6 +664,8 @@
 
   window.ElvisCardRenderer = {
     onLogoReady,
+    getLocalTodayIso,
+    getCertEffectiveStatus,
     formatRuDate,
     generateCryptoCode,
     drawCertificateCanvas,

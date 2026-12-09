@@ -13,18 +13,33 @@ const state = {
   cloudOk: false,
 };
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+const escHtml = (s) =>
+  String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const toLocalIso = (d) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+};
+
+const todayIso = () => toLocalIso(new Date());
 
 const addDaysIso = (days) => {
   const d = new Date();
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return toLocalIso(d);
 };
 
 const defaultExpiryDate = () => {
   const d = new Date();
   d.setMonth(d.getMonth() + 6);
-  return d.toISOString().slice(0, 10);
+  return toLocalIso(d);
 };
 
 const formatMoney = (val) => {
@@ -33,13 +48,17 @@ const formatMoney = (val) => {
 };
 
 const getAdminKey = () => (localStorage.getItem(ADMIN_KEY_STORAGE) || "").trim();
-const setAdminKey = (k) => localStorage.setItem(ADMIN_KEY_STORAGE, String(k || "").trim());
+const setAdminKey = (k) => {
+  const clean = String(k || "").trim();
+  if (clean) localStorage.setItem(ADMIN_KEY_STORAGE, clean);
+  else localStorage.removeItem(ADMIN_KEY_STORAGE);
+};
 
 const loadLocalItems = () => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.map((it) => ({ type: it.type || "gift", ...it })) : [];
+    return Array.isArray(parsed) ? parsed.filter((x) => x && typeof x === "object").map((it) => ({ type: it.type || "gift", ...it })) : [];
   } catch (_) {
     return [];
   }
@@ -54,6 +73,7 @@ const updateCloudUi = (ok, msg) => {
   const badge = document.getElementById("cloudStatus");
   const setupBar = document.getElementById("cloudSetupBar");
   const uploadBtn = document.getElementById("cloudUploadLocalBtn");
+  const logoutBtn = document.getElementById("cloudLogoutBtn");
   if (badge) {
     badge.className = `cloud-badge ${ok ? "cloud-badge--ok" : "cloud-badge--off"}`;
     badge.textContent = msg || (ok ? "☁️ Облако подключено" : "🔒 Введите ключ");
@@ -61,9 +81,12 @@ const updateCloudUi = (ok, msg) => {
   if (setupBar) {
     setupBar.style.display = ok ? "none" : "block";
   }
+  if (logoutBtn) {
+    logoutBtn.style.display = ok ? "inline-flex" : "none";
+  }
   if (uploadBtn) {
-    const hasLocal = loadLocalItems().length > 0;
-    uploadBtn.style.display = ok && hasLocal ? "inline-flex" : "none";
+    const hasDirty = state.items.some((x) => x.dirty);
+    uploadBtn.style.display = ok && hasDirty ? "inline-flex" : "none";
   }
 };
 
@@ -78,38 +101,48 @@ async function apiFetch(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) {
+    setAdminKey("");
     updateCloudUi(false, "🔒 Неверный ключ");
     throw new Error("unauthorized");
   }
   if (!res.ok || !data.ok) {
-    throw new Error(data.error || "api_error");
+    throw new Error(data.error || `HTTP ${res.status}`);
   }
   return data;
 }
 
 async function syncFromCloud(silent = false) {
+  const localBefore = loadLocalItems();
   const key = getAdminKey();
   if (!key) {
-    state.items = loadLocalItems();
+    state.items = localBefore;
     updateCloudUi(false, "🔒 Введите ключ");
     renderLedger();
     return false;
   }
   try {
     const data = await apiFetch("/api/certs", { method: "GET" });
-    state.items = Array.isArray(data.items) ? data.items.map((it) => ({ type: it.type || "gift", ...it })) : [];
+    const cloudItems = Array.isArray(data.items)
+      ? data.items.map((it) => ({ type: it.type || "gift", ...it, dirty: false }))
+      : [];
+    const cloudCodes = new Set(cloudItems.map((it) => String(it.code || "").toUpperCase()));
+    const unsyncedLocal = localBefore.filter(
+      (it) => it.code && !cloudCodes.has(String(it.code).toUpperCase())
+    ).map((it) => ({ ...it, dirty: true }));
+
+    state.items = [...unsyncedLocal, ...cloudItems];
     saveLocalItems();
-    updateCloudUi(true, `☁️ Облако (${state.items.length})`);
+    updateCloudUi(true, `☁️ Облако (${cloudItems.length})`);
     renderLedger();
     return true;
   } catch (err) {
-    state.items = loadLocalItems();
+    state.items = localBefore;
     if (err.message !== "unauthorized") {
       updateCloudUi(false, "⚠ Нет связи с облаком");
     }
     renderLedger();
     if (!silent && err.message === "unauthorized") {
-      alert("Неверный ключ администратора. Нажмите «🔑 Ключ» и введите правильный ключ.");
+      alert("Неверный ключ администратора. Введите правильный ключ в панели выше.");
     }
     return false;
   }
@@ -117,7 +150,7 @@ async function syncFromCloud(silent = false) {
 
 const getGiftFormData = () => ({
   type: "gift",
-  code: document.getElementById("certCode").value.trim(),
+  code: document.getElementById("certCode").value.trim().toUpperCase(),
   expires: document.getElementById("certExpires").value,
   validFrom: todayIso(),
   condition: "",
@@ -131,7 +164,7 @@ const getGiftFormData = () => ({
 
 const getDiscountFormData = () => ({
   type: "discount",
-  code: document.getElementById("discCode").value.trim(),
+  code: document.getElementById("discCode").value.trim().toUpperCase(),
   validFrom: document.getElementById("discValidFrom").value,
   expires: document.getElementById("discValidTo").value,
   validTo: document.getElementById("discValidTo").value,
@@ -210,11 +243,12 @@ const renderLedger = () => {
 
   state.items.forEach((it) => {
     const isDisc = (it.type || "gift") === "discount";
+    const eff = R ? R.getCertEffectiveStatus(it) : (it.status === "used" ? "used" : "active");
     if (isDisc) {
-      if (it.status !== "used") activeDiscCount += 1;
+      if (eff === "active") activeDiscCount += 1;
     } else {
-      if (it.status === "used") usedGiftSum += Number(it.amount) || 0;
-      else activeGiftSum += Number(it.amount) || 0;
+      if (eff === "used") usedGiftSum += Number(it.amount) || 0;
+      else if (eff === "active") activeGiftSum += Number(it.amount) || 0;
     }
   });
 
@@ -226,8 +260,12 @@ const renderLedger = () => {
   const q = state.search.toLowerCase();
   const filtered = state.items.filter((it) => {
     const kind = it.type || "gift";
+    const eff = R ? R.getCertEffectiveStatus(it) : (it.status === "used" ? "used" : "active");
     const matchType = state.filterType === "all" || kind === state.filterType;
-    const matchStatus = state.filterStatus === "all" || it.status === state.filterStatus;
+    const matchStatus =
+      state.filterStatus === "all" ||
+      (state.filterStatus === "active" && eff === "active") ||
+      (state.filterStatus === "used" && eff !== "active");
     const hay = `${it.code} ${it.buyer} ${it.phone} ${it.recipient} ${it.title} ${it.condition || ""}`.toLowerCase();
     return matchType && matchStatus && (!q || hay.includes(q));
   });
@@ -241,36 +279,47 @@ const renderLedger = () => {
   filtered.forEach((it) => {
     const card = document.createElement("div");
     card.className = "card ledger-item";
-    const isUsed = it.status === "used";
+    const eff = R ? R.getCertEffectiveStatus(it) : (it.status === "used" ? "used" : "active");
+    const isUsed = eff === "used";
     const isDisc = (it.type || "gift") === "discount";
 
+    let statusBadge = `<span class="badge badge--active">Активен</span>`;
+    if (eff === "used") statusBadge = `<span class="badge badge--used">Использован</span>`;
+    else if (eff === "expired") statusBadge = `<span class="badge badge--used">⌛ Срок истёк</span>`;
+    else if (eff === "scheduled") statusBadge = `<span class="badge badge--used">⏳ С ${escHtml(R.formatRuDate(it.validFrom))}</span>`;
+
+    const dirtyBadge = it.dirty ? `<span class="badge badge--used">Локально</span>` : "";
+
     const dateLine = isDisc
-      ? `Период: <strong>с ${R.formatRuDate(it.validFrom)} по ${R.formatRuDate(it.expires || it.validTo)}</strong>${it.condition ? ` • ${it.condition}` : ""}`
-      : `Выдан: ${R.formatRuDate(it.issued)} • Действует до: ${R.formatRuDate(it.expires)}`;
+      ? `Период: <strong>с ${escHtml(R.formatRuDate(it.validFrom))} по ${escHtml(R.formatRuDate(it.expires || it.validTo))}</strong>${it.condition ? ` • ${escHtml(it.condition)}` : ""}`
+      : `Выдан: ${escHtml(R.formatRuDate(it.issued))} • Действует до: ${escHtml(R.formatRuDate(it.expires))}`;
+
+    const safeCodeAttr = escHtml(it.code);
 
     card.innerHTML = `
       <div class="ledger-main">
         <div class="ledger-top">
-          <span class="ledger-code">${it.code}</span>
+          <span class="ledger-code">${escHtml(it.code)}</span>
           <span class="badge ${isDisc ? "badge--disc" : "badge--gift"}">${isDisc ? "Скидка по датам" : "Подарочный"}</span>
-          <span class="badge ${isUsed ? "badge--used" : "badge--active"}">${isUsed ? "Использован" : "Активен"}</span>
-          <strong class="text-gold">${it.title}</strong>
+          ${statusBadge}
+          ${dirtyBadge}
+          <strong class="text-gold">${escHtml(it.title)}</strong>
         </div>
         <div class="ledger-meta">
-          ${isDisc ? "" : `Купил: <strong>${it.buyer || "—"}</strong> ${it.phone ? `(${it.phone})` : ""} • `}
-          ${it.recipient ? `Для: <strong>${it.recipient}</strong>` : "Без имени получателя"}
-          ${isDisc && it.phone ? ` (${it.phone})` : ""}<br>
+          ${isDisc ? "" : `Купил: <strong>${escHtml(it.buyer || "—")}</strong> ${it.phone ? `(${escHtml(it.phone)})` : ""} • `}
+          ${it.recipient ? `Для: <strong>${escHtml(it.recipient)}</strong>` : "Без имени получателя"}
+          ${isDisc && it.phone ? ` (${escHtml(it.phone)})` : ""}<br>
           ${dateLine}
-          ${isUsed && it.usedDate ? ` • Погашен: ${R.formatRuDate(it.usedDate)}` : ""}
+          ${isUsed && it.usedDate ? ` • Погашен: ${escHtml(R.formatRuDate(it.usedDate))}` : ""}
         </div>
       </div>
       <div class="ledger-actions">
         ${isUsed
-          ? `<button type="button" class="btn-outline btn-sm" data-action="activate" data-code="${it.code}">Вернуть в активные</button>`
-          : `<button type="button" class="btn-ok" data-action="use" data-code="${it.code}">✓ Погасить</button>`}
-        <button type="button" class="btn-outline btn-sm" data-action="png" data-code="${it.code}">⬇ PNG</button>
-        <button type="button" class="btn-outline btn-sm" data-action="link" data-code="${it.code}">🔗 Ссылка</button>
-        <button type="button" class="btn-del" data-action="delete" data-code="${it.code}">Удалить</button>
+          ? `<button type="button" class="btn-outline btn-sm" data-action="activate" data-code="${safeCodeAttr}">Вернуть в активные</button>`
+          : `<button type="button" class="btn-ok" data-action="use" data-code="${safeCodeAttr}">✓ Погасить</button>`}
+        <button type="button" class="btn-outline btn-sm" data-action="png" data-code="${safeCodeAttr}">⬇ PNG</button>
+        <button type="button" class="btn-outline btn-sm" data-action="link" data-code="${safeCodeAttr}">🔗 Ссылка</button>
+        <button type="button" class="btn-del" data-action="delete" data-code="${safeCodeAttr}">Удалить</button>
       </div>
     `;
     list.appendChild(card);
@@ -298,6 +347,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const discAmountEl = document.getElementById("discAmount");
   const discToastEl = document.getElementById("discToast");
 
+  let codeEdited = false;
+  let discCodeEdited = false;
+  codeEl.addEventListener("input", () => { codeEdited = true; });
+  discCodeEl.addEventListener("input", () => { discCodeEdited = true; });
+
   state.items = loadLocalItems();
   codeEl.value = R.generateCryptoCode("EP", state.items);
   expiresEl.value = defaultExpiryDate();
@@ -312,8 +366,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Подключение к облачной базе
   await syncFromCloud(true);
-  codeEl.value = R.generateCryptoCode("EP", state.items);
-  discCodeEl.value = R.generateCryptoCode("SK", state.items);
+  if (!codeEdited) codeEl.value = R.generateCryptoCode("EP", state.items);
+  if (!discCodeEdited) discCodeEl.value = R.generateCryptoCode("SK", state.items);
   drawGiftPreview();
   drawDiscountPreview();
 
@@ -325,18 +379,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("cloudKeyInput").value = "";
     const ok = await syncFromCloud(false);
     if (ok) {
-      codeEl.value = R.generateCryptoCode("EP", state.items);
-      discCodeEl.value = R.generateCryptoCode("SK", state.items);
+      if (!codeEdited) codeEl.value = R.generateCryptoCode("EP", state.items);
+      if (!discCodeEdited) discCodeEl.value = R.generateCryptoCode("SK", state.items);
       drawGiftPreview();
       drawDiscountPreview();
     }
   });
 
-  document.getElementById("cloudKeyBtn").addEventListener("click", async () => {
-    const val = prompt("Введите секретный ключ администратора для синхронизации с облаком:", "");
-    if (val === null) return;
-    setAdminKey(val.trim());
-    await syncFromCloud(false);
+  document.getElementById("cloudKeyBtn").addEventListener("click", () => {
+    const setupBar = document.getElementById("cloudSetupBar");
+    if (setupBar) {
+      setupBar.style.display = setupBar.style.display === "none" ? "block" : "none";
+      const inp = document.getElementById("cloudKeyInput");
+      if (inp && setupBar.style.display === "block") inp.focus();
+    }
+  });
+
+  document.getElementById("cloudLogoutBtn").addEventListener("click", () => {
+    if (!confirm("Отключить ключ облака на этом устройстве?")) return;
+    setAdminKey("");
+    updateCloudUi(false, "🔒 Ключ отключён");
   });
 
   document.getElementById("cloudRefreshBtn").addEventListener("click", async () => {
@@ -344,18 +406,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   document.getElementById("cloudUploadLocalBtn").addEventListener("click", async () => {
-    const local = loadLocalItems();
-    if (!local.length) return;
+    const localDirty = state.items.filter((x) => x.dirty);
+    if (!localDirty.length) return;
     try {
       const data = await apiFetch("/api/certs/bulk", {
         method: "POST",
-        body: JSON.stringify({ items: local }),
+        body: JSON.stringify({ items: localDirty }),
       });
-      state.items = data.items || state.items;
+      state.items = (data.items || []).map((it) => ({ type: it.type || "gift", ...it, dirty: false }));
       saveLocalItems();
       updateCloudUi(true, `☁️ Облако (${state.items.length})`);
       renderLedger();
-      alert(`Выгружено новых записей в облако: ${data.added}`);
+      alert(`Выгружено записей в облако: ${data.added}`);
     } catch (err) {
       alert("Не удалось выгрузить в облако: " + err.message);
     }
@@ -389,6 +451,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
+  titleEl.addEventListener("input", () => {
+    document.querySelectorAll('.preset-btn[data-target="gift"]').forEach((b) => b.classList.remove("is-active"));
+  });
+  discTitleEl.addEventListener("input", () => {
+    document.querySelectorAll('.preset-btn[data-target="disc"]').forEach((b) => b.classList.remove("is-active"));
+  });
+
   ["certCode", "certExpires", "certTitle", "certAmount", "certBuyer", "certPhone", "certRecipient", "certWish"].forEach((id) => {
     document.getElementById(id).addEventListener("input", drawGiftPreview);
   });
@@ -400,86 +469,142 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Сохранение подарочного сертификата
   document.getElementById("certForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const submitBtn = form.querySelector('button[type="submit"]');
     const data = getGiftFormData();
-    const record = {
+    if (!/^[A-Z0-9_-]{3,32}$/.test(data.code)) {
+      alert("Код сертификата может содержать только латинские буквы, цифры, дефис и _ (от 3 до 32 символов).");
+      return;
+    }
+
+    let record = {
       id: Date.now().toString(36),
       ...data,
       issued: todayIso(),
       status: "active",
       usedDate: "",
+      dirty: true,
     };
 
-    let savedInCloud = false;
-    if (getAdminKey()) {
-      try {
-        const res = await apiFetch("/api/certs", { method: "POST", body: JSON.stringify(record) });
-        state.items = res.items || [res.item, ...state.items];
-        savedInCloud = true;
-        updateCloudUi(true, `☁️ Облако (${state.items.length})`);
-      } catch (_) {}
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      let savedInCloud = false;
+      if (getAdminKey()) {
+        try {
+          const res = await apiFetch("/api/certs", { method: "POST", body: JSON.stringify(record) });
+          record = { ...res.item, dirty: false };
+          state.items = (res.items || [record, ...state.items]).map((it) => ({ ...it, dirty: false }));
+          savedInCloud = true;
+          updateCloudUi(true, `☁️ Облако (${state.items.length})`);
+        } catch (err) {
+          if (err.message === "code_exists") {
+            alert(`Код ${record.code} уже существует в базе! Нажмите или введите другой код.`);
+            return;
+          }
+          alert("⚠ Не удалось сохранить в облако (" + err.message + "). Запись сохранена локально с пометкой «Локально».");
+        }
+      }
+      if (!savedInCloud) {
+        if (state.items.some((x) => String(x.code || "").toUpperCase() === record.code)) {
+          alert(`Код ${record.code} уже есть в локальном списке! Укажите другой код.`);
+          return;
+        }
+        state.items.unshift(record);
+      }
+      saveLocalItems();
+      updateCloudUi(state.cloudOk, state.cloudOk ? `☁️ Облако (${state.items.filter((x) => !x.dirty).length})` : undefined);
+      renderLedger();
+
+      const canvas = document.getElementById("certCanvas");
+      R.drawCertificateCanvas(canvas, record);
+      R.downloadCanvasPng(canvas, record.code);
+
+      toastEl.textContent = savedInCloud
+        ? `☁️ Сертификат ${record.code} сохранён в облако и скачан!`
+        : `💾 Сертификат ${record.code} сохранён локально и скачан!`;
+
+      codeEdited = false;
+      codeEl.value = R.generateCryptoCode("EP", state.items);
+      document.getElementById("certBuyer").value = "";
+      document.getElementById("certPhone").value = "";
+      document.getElementById("certRecipient").value = "";
+      drawGiftPreview();
+      setTimeout(() => { toastEl.textContent = ""; }, 5000);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
-    if (!savedInCloud) {
-      state.items.unshift(record);
-    }
-    saveLocalItems();
-    renderLedger();
-
-    const canvas = document.getElementById("certCanvas");
-    R.drawCertificateCanvas(canvas, record);
-    R.downloadCanvasPng(canvas, record.code);
-
-    toastEl.textContent = savedInCloud
-      ? `☁️ Сертификат ${record.code} сохранён в облако и скачан!`
-      : `💾 Сертификат ${record.code} сохранён локально и скачан (ключ облака не задан).`;
-
-    codeEl.value = R.generateCryptoCode("EP", state.items);
-    document.getElementById("certBuyer").value = "";
-    document.getElementById("certPhone").value = "";
-    document.getElementById("certRecipient").value = "";
-    drawGiftPreview();
-    setTimeout(() => { toastEl.textContent = ""; }, 5000);
   });
 
   // Сохранение скидки по датам
   document.getElementById("discForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const submitBtn = form.querySelector('button[type="submit"]');
     const data = getDiscountFormData();
-    const record = {
+    if (!/^[A-Z0-9_-]{3,32}$/.test(data.code)) {
+      alert("Код купона может содержать только латинские буквы, цифры, дефис и _ (от 3 до 32 символов).");
+      return;
+    }
+    if (data.validFrom && data.validTo && data.validTo < data.validFrom) {
+      alert("Дата окончания действия не может быть раньше даты начала!");
+      return;
+    }
+
+    let record = {
       id: Date.now().toString(36),
       ...data,
       issued: todayIso(),
       status: "active",
       usedDate: "",
+      dirty: true,
     };
 
-    let savedInCloud = false;
-    if (getAdminKey()) {
-      try {
-        const res = await apiFetch("/api/certs", { method: "POST", body: JSON.stringify(record) });
-        state.items = res.items || [res.item, ...state.items];
-        savedInCloud = true;
-        updateCloudUi(true, `☁️ Облако (${state.items.length})`);
-      } catch (_) {}
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      let savedInCloud = false;
+      if (getAdminKey()) {
+        try {
+          const res = await apiFetch("/api/certs", { method: "POST", body: JSON.stringify(record) });
+          record = { ...res.item, dirty: false };
+          state.items = (res.items || [record, ...state.items]).map((it) => ({ ...it, dirty: false }));
+          savedInCloud = true;
+          updateCloudUi(true, `☁️ Облако (${state.items.length})`);
+        } catch (err) {
+          if (err.message === "code_exists") {
+            alert(`Код ${record.code} уже существует в базе! Укажите другой код.`);
+            return;
+          }
+          alert("⚠ Не удалось сохранить в облако (" + err.message + "). Запись сохранена локально с пометкой «Локально».");
+        }
+      }
+      if (!savedInCloud) {
+        if (state.items.some((x) => String(x.code || "").toUpperCase() === record.code)) {
+          alert(`Код ${record.code} уже есть в локальном списке! Укажите другой код.`);
+          return;
+        }
+        state.items.unshift(record);
+      }
+      saveLocalItems();
+      updateCloudUi(state.cloudOk, state.cloudOk ? `☁️ Облако (${state.items.filter((x) => !x.dirty).length})` : undefined);
+      renderLedger();
+
+      const canvas = document.getElementById("discCanvas");
+      R.drawDiscountCanvas(canvas, record);
+      R.downloadCanvasPng(canvas, record.code);
+
+      discToastEl.textContent = savedInCloud
+        ? `☁️ Купон ${record.code} сохранён в облако и скачан!`
+        : `💾 Купон ${record.code} сохранён локально и скачан!`;
+
+      discCodeEdited = false;
+      discCodeEl.value = R.generateCryptoCode("SK", state.items);
+      document.getElementById("discRecipient").value = "";
+      document.getElementById("discPhone").value = "";
+      drawDiscountPreview();
+      setTimeout(() => { discToastEl.textContent = ""; }, 5000);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
-    if (!savedInCloud) {
-      state.items.unshift(record);
-    }
-    saveLocalItems();
-    renderLedger();
-
-    const canvas = document.getElementById("discCanvas");
-    R.drawDiscountCanvas(canvas, record);
-    R.downloadCanvasPng(canvas, record.code);
-
-    discToastEl.textContent = savedInCloud
-      ? `☁️ Купон ${record.code} сохранён в облако и скачан!`
-      : `💾 Купон ${record.code} сохранён локально и скачан (ключ облака не задан).`;
-
-    discCodeEl.value = R.generateCryptoCode("SK", state.items);
-    document.getElementById("discRecipient").value = "";
-    document.getElementById("discPhone").value = "";
-    drawDiscountPreview();
-    setTimeout(() => { discToastEl.textContent = ""; }, 5000);
   });
 
   document.getElementById("downloadPreviewOnly").addEventListener("click", () => {
@@ -538,34 +663,43 @@ document.addEventListener("DOMContentLoaded", async () => {
     const act = btn.dataset.action;
     if (act === "use" || act === "activate") {
       const nextStatus = act === "use" ? "used" : "active";
-      item.status = nextStatus;
-      item.usedDate = nextStatus === "used" ? todayIso() : "";
-      if (getAdminKey()) {
+      if (getAdminKey() && !item.dirty) {
         try {
           const res = await apiFetch("/api/certs/status", {
             method: "POST",
             body: JSON.stringify({ code: item.code, status: nextStatus }),
           });
-          if (res.items) state.items = res.items;
+          if (res.items) state.items = res.items.map((it) => ({ ...it, dirty: false }));
+          else {
+            item.status = nextStatus;
+            item.usedDate = nextStatus === "used" ? todayIso() : "";
+          }
         } catch (err) {
           alert("Ошибка синхронизации статуса с облаком: " + err.message);
+          return;
         }
+      } else {
+        item.status = nextStatus;
+        item.usedDate = nextStatus === "used" ? todayIso() : "";
       }
       saveLocalItems();
       renderLedger();
     } else if (act === "delete") {
       if (confirm(`Удалить ${item.code} из базы?`)) {
-        state.items = state.items.filter((x) => String(x.code).toUpperCase() !== String(item.code).toUpperCase());
-        if (getAdminKey()) {
+        if (getAdminKey() && !item.dirty) {
           try {
             const res = await apiFetch(`/api/certs?code=${encodeURIComponent(item.code)}`, { method: "DELETE" });
-            if (res.items) state.items = res.items;
+            if (res.items) state.items = res.items.map((it) => ({ ...it, dirty: false }));
+            else state.items = state.items.filter((x) => String(x.code).toUpperCase() !== String(item.code).toUpperCase());
           } catch (err) {
             alert("Ошибка удаления в облаке: " + err.message);
+            return;
           }
+        } else {
+          state.items = state.items.filter((x) => String(x.code).toUpperCase() !== String(item.code).toUpperCase());
         }
         saveLocalItems();
-        updateCloudUi(state.cloudOk, state.cloudOk ? `☁️ Облако (${state.items.length})` : undefined);
+        updateCloudUi(state.cloudOk, state.cloudOk ? `☁️ Облако (${state.items.filter((x) => !x.dirty).length})` : undefined);
         renderLedger();
       }
     } else if (act === "png") {
@@ -580,7 +714,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  // Экспорт CSV
+  // Экспорт CSV (с защитой от формульных инъекций)
+  const csvSafe = (val) => {
+    let s = String(val == null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+
   document.getElementById("exportCsvBtn").addEventListener("click", () => {
     const headers = [
       "Тип", "Номер", "Дата выдачи", "Действует с", "Действует до",
@@ -601,27 +741,34 @@ document.addEventListener("DOMContentLoaded", async () => {
       it.recipient || "",
       it.status === "used" ? "Использован" : "Активен",
       R.formatRuDate(it.usedDate),
-    ].map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(";"));
-    const csv = "\uFEFF" + headers.join(";") + "\n" + rows.join("\n");
+    ].map(csvSafe).join(";"));
+    const csv = "\uFEFF" + headers.map(csvSafe).join(";") + "\n" + rows.join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = `Сертификаты_и_скидки_Элвис_Пёсли_${todayIso()}.csv`;
+    document.body.appendChild(a);
     a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
   });
 
   // Экспорт JSON
   document.getElementById("exportJsonBtn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(state.items, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = `certificates_${todayIso()}.json`;
+    document.body.appendChild(a);
     a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
   });
 
   // Импорт JSON
   document.getElementById("importJsonInput").addEventListener("change", (e) => {
     const file = e.target.files[0];
+    e.target.value = "";
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async () => {
@@ -629,19 +776,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         const imported = JSON.parse(reader.result);
         const list = Array.isArray(imported) ? imported : (Array.isArray(imported.items) ? imported.items : null);
         if (list) {
-          state.items = list.map((it) => ({ type: it.type || "gift", ...it }));
+          const normalized = list
+            .filter((it) => it && typeof it === "object" && it.code)
+            .map((it) => ({ type: it.type || "gift", ...it, dirty: true }));
+          state.items = normalized;
           saveLocalItems();
           if (getAdminKey()) {
             try {
-              const res = await apiFetch("/api/certs/bulk", { method: "POST", body: JSON.stringify({ items: state.items }) });
-              if (res.items) state.items = res.items;
+              const res = await apiFetch("/api/certs/bulk", { method: "POST", body: JSON.stringify({ items: normalized }) });
+              if (res.items) state.items = res.items.map((it) => ({ ...it, dirty: false }));
               saveLocalItems();
-            } catch (_) {}
+              updateCloudUi(true, `☁️ Облако (${state.items.length})`);
+            } catch (err) {
+              alert("Импортировано локально, но не удалось выгрузить в облако: " + err.message);
+            }
           }
           renderLedger();
-          codeEl.value = R.generateCryptoCode("EP", state.items);
-          discCodeEl.value = R.generateCryptoCode("SK", state.items);
-          alert(`Загружено записей: ${list.length}`);
+          if (!codeEdited) codeEl.value = R.generateCryptoCode("EP", state.items);
+          if (!discCodeEdited) discCodeEl.value = R.generateCryptoCode("SK", state.items);
+          alert(`Загружено записей: ${normalized.length}`);
         } else {
           alert("Неверный формат JSON.");
         }
