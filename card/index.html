@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Сертификат «Элвис Пёсли»</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #11061d;
+      --card: #1e0d36;
+      --gold: #d4af37;
+      --gold-hi: #f6e6ae;
+      --cream: #faf3e3;
+      --muted: #cbbddb;
+      --green: #4ade80;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--cream);
+      background: radial-gradient(circle at top center, #2b124d 0%, var(--bg) 65%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 28px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 760px;
+      text-align: center;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .brand-pill {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--gold-hi);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    .status-pill {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .status-active {
+      background: rgba(74, 222, 128, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+    }
+
+    .status-used {
+      background: rgba(248, 113, 113, 0.14);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+
+    .canvas-box {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37, #f3dc84);
+      color: #190c29;
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .state-msg {
+      padding: 36px 20px;
+      background: rgba(30, 13, 54, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 20px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div id="loadingBox" class="state-msg">Загружаем ваш сертификат «Элвис Пёсли»...</div>
+
+    <div id="cardView" style="display:none;">
+      <div class="top-bar">
+        <span class="brand-pill">Груминг-салон • Элвис Пёсли</span>
+        <span id="statusBadge" class="status-pill status-active">✅ Активен</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cardCanvas" width="1600" height="960"></canvas>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="downloadBtn" class="btn btn-gold">⬇️ Скачать PNG (1600×960)</button>
+        <button type="button" id="shareBtn" class="btn btn-outline">📤 Поделиться</button>
+        <button type="button" id="copyLinkBtn" class="btn btn-outline">🔗 Скопировать ссылку</button>
+      </div>
+
+      <p class="hint">
+        Покажите эту карточку или QR-код администратору при визите.<br />
+        Санкт-Петербург, Средний пр. В.О., д. 46 • +7 (962) 344-54-02 • @elvispesley_bot
+      </p>
+    </div>
+  </main>
+
+  <script src="qrcode.js"></script>
+  <script src="card-renderer.js"></script>
+  <script>
+    (function () {
+      const API_BASE = "https://elvispesley-bot.dimasik10111998.workers.dev";
+      const R = window.ElvisCardRenderer;
+
+      if (window.Telegram && window.Telegram.WebApp) {
+        try {
+          window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand();
+        } catch (_) {}
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const code = (params.get("code") || "").trim().toUpperCase();
+      const loadingBox = document.getElementById("loadingBox");
+      const cardView = document.getElementById("cardView");
+      const statusBadge = document.getElementById("statusBadge");
+      const canvas = document.getElementById("cardCanvas");
+
+      if (!code) {
+        loadingBox.innerHTML = "❌ Не указан код сертификата. Откройте ссылку из бота @elvispesley_bot.";
+        return;
+      }
+
+      let currentCert = null;
+
+      function drawCurrent() {
+        if (currentCert && R) {
+          R.renderRecordCanvas(canvas, currentCert);
+        }
+      }
+
+      if (R) {
+        R.onLogoReady(drawCurrent);
+      }
+
+      fetch(`${API_BASE}/api/card?code=${encodeURIComponent(code)}`)
+        .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+        .then(({ ok, data }) => {
+          if (!ok || !data.ok || !data.cert) {
+            loadingBox.innerHTML = `❌ Сертификат с кодом <strong>${code}</strong> не найден в базе «Элвис Пёсли».`;
+            return;
+          }
+          currentCert = data.cert;
+          loadingBox.style.display = "none";
+          cardView.style.display = "block";
+
+          const isUsed = currentCert.status === "used";
+          statusBadge.className = `status-pill ${isUsed ? "status-used" : "status-active"}`;
+          statusBadge.textContent = isUsed
+            ? `☑ Использован (${R.formatRuDate(currentCert.usedDate)})`
+            : "✅ Активен";
+
+          drawCurrent();
+        })
+        .catch(() => {
+          loadingBox.innerHTML = "⚠ Не удалось загрузить сертификат. Проверьте подключение к интернету и обновите страницу.";
+        });
+
+      document.getElementById("downloadBtn").addEventListener("click", () => {
+        if (!currentCert) return;
+        drawCurrent();
+        R.downloadCanvasPng(canvas, currentCert.code);
+      });
+
+      document.getElementById("shareBtn").addEventListener("click", async () => {
+        if (!currentCert) return;
+        drawCurrent();
+        const url = window.location.href;
+        if (navigator.share) {
+          try {
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+            const file = new File([blob], `${currentCert.code}.png`, { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: `Сертификат «Элвис Пёсли» (${currentCert.code})`,
+                text: `Подарочный сертификат в груминг-салон «Элвис Пёсли»`,
+                files: [file],
+              });
+              return;
+            }
+          } catch (_) {}
+          try {
+            await navigator.share({ title: `Сертификат «Элвис Пёсли»`, url });
+            return;
+          } catch (_) {}
+        }
+        R.downloadCanvasPng(canvas, currentCert.code);
+      });
+
+      document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+        const url = window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          const btn = document.getElementById("copyLinkBtn");
+          btn.textContent = "✅ Ссылка скопирована!";
+          setTimeout(() => { btn.textContent = "🔗 Скопировать ссылку"; }, 3000);
+        } catch (_) {
+          prompt("Скопируйте ссылку:", url);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

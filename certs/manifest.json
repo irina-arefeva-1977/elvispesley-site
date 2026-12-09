@@ -1,0 +1,8 @@
+{
+  "name": "Сертификаты Элвис Пёсли",
+  "short_name": "Элвис Пёсли",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#140824",
+  "theme_color": "#140824"
+}
