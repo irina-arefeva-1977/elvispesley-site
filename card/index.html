@@ -80,10 +80,38 @@
 
     .canvas-box {
       background: rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(212, 175, 55, 0.28);
+      border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 18px;
       padding: 10px;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55), 0 0 28px rgba(212, 175, 55, 0.14);
+      animation: cardFadeIn 0.35s ease;
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .guest-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      text-align: center;
+    }
+
+    .guest-note {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--cream);
+      line-height: 1.5;
+    }
+
+    .guest-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
     }
 
     #cardImg {
@@ -186,6 +214,18 @@
       </div>
 
       <div id="actionStatus" class="action-status" aria-live="polite"></div>
+
+      <div id="guestBox" class="guest-box" style="display:none;">
+        <p class="guest-note">
+          ✨ <strong>Как воспользоваться:</strong> покажите этот QR-код администратору при визите.<br />
+          📍 СПб, Средний пр. В.О., д. 46 • 🚗 Бесплатная парковка во дворе (по звонку)
+        </p>
+        <div class="guest-links">
+          <a class="btn btn-gold" href="https://n1264072.yclients.ru/" target="_blank" rel="noopener noreferrer">📅 Записаться по сертификату</a>
+          <a class="btn btn-outline" href="https://yandex.ru/maps/?rtext=~59.941119%2C30.273090&rtt=auto" target="_blank" rel="noopener noreferrer">🗺 Маршрут</a>
+          <a class="btn btn-outline" href="tel:+79623445402">📞 Позвонить</a>
+        </div>
+      </div>
 
       <p class="hint">
         💡 Картинку выше можно также зажать пальцем (или нажать правой кнопкой на ПК), чтобы сохранить или скопировать.<br />
@@ -328,6 +368,10 @@
             document.getElementById(inTelegramMiniApp ? "tgActions" : "webActions").style.display = "grid";
 
             const eff = currentCert.effectiveStatus || (R ? R.getCertEffectiveStatus(currentCert) : currentCert.status);
+            const guestBox = document.getElementById("guestBox");
+            if (guestBox) {
+              guestBox.style.display = eff === "active" && !inTelegramMiniApp ? "block" : "none";
+            }
             if (eff === "used") {
               statusBadge.className = "status-pill status-used";
               statusBadge.textContent = currentCert.usedDate

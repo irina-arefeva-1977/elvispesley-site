@@ -12,16 +12,16 @@
   <script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(114951646,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});</script>
   <style>
     :root {
-      --bg: #120e10;
-      --card: #1b1518;
-      --card-2: #241c20;
+      --bg: #140824;
+      --card: #1e0d36;
+      --card-2: #2b124d;
       --gold: #d4af37;
-      --gold-soft: #f0d77d;
-      --cream: #fbf8f2;
-      --muted: #c9bfb5;
-      --border: rgba(212, 175, 55, 0.28);
-      --danger: #e57373;
-      --ok: #7bc67e;
+      --gold-soft: #f6e6ae;
+      --cream: #faf3e3;
+      --muted: #cbbddb;
+      --border: rgba(212, 175, 55, 0.32);
+      --danger: #f87171;
+      --ok: #4ade80;
     }
 
     * {
@@ -112,7 +112,8 @@
       transform: translateY(-2px);
     }
 
-    .star-btn.active {
+    .star-btn.active,
+    .star-btn.hover {
       color: var(--gold);
       border-color: rgba(212, 175, 55, 0.65);
       background: rgba(212, 175, 55, 0.14);
@@ -324,6 +325,7 @@
       <div class="status-msg" id="statusMsg" aria-live="polite"></div>
       <div class="fallback-box" id="fallbackBox">
         <a class="btn btn-secondary" id="waFallback" href="https://wa.me/79623445402" target="_blank" rel="noopener noreferrer">💬 Написать в WhatsApp руководителю</a>
+        <a class="btn btn-secondary" href="https://t.me/elvispesleygrooming" target="_blank" rel="noopener noreferrer">✈️ Написать в Telegram</a>
         <a class="btn btn-secondary" href="tel:+79623445402">📞 Позвонить +7 (962) 344-54-02</a>
       </div>
       <div style="margin-top:14px;text-align:center;font-size:13px;color:var(--muted);">
@@ -411,6 +413,13 @@
 
       stars.forEach((btn) => {
         btn.addEventListener("click", () => selectRating(Number(btn.dataset.rate)));
+        btn.addEventListener("mouseenter", () => {
+          const r = Number(btn.dataset.rate);
+          stars.forEach((s) => s.classList.toggle("hover", Number(s.dataset.rate) <= r));
+        });
+        btn.addEventListener("mouseleave", () => {
+          stars.forEach((s) => s.classList.remove("hover"));
+        });
       });
 
       form.addEventListener("submit", async (e) => {

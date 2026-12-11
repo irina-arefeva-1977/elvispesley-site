@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://elvispesley-bot.dimasik10111998.workers.dev;">
-  <title>Сертификаты и Скидки «Элвис Пёсли» — Выдача и учёт</title>
+  <title>Сертификаты и Скидки «Элвис Пёсли» — Единая база и выдача</title>
   <link rel="icon" type="image/jpeg" href="img/logo-3d.jpg">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#140824">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <header class="app-header">
@@ -21,15 +21,25 @@
         <img src="img/logo-3d.jpg" alt="Элвис Пёсли" class="brand-logo">
         <div>
           <div class="brand-title">ЭЛВИС ПЁСЛИ</div>
-          <div class="brand-sub">Учёт подарочных сертификатов и скидок по датам</div>
+          <div class="brand-sub">Единая облачная база сертификатов и скидок</div>
         </div>
       </div>
       <nav class="nav-tabs" role="tablist">
         <button type="button" class="nav-tab is-active" role="tab" aria-selected="true" data-view="issueView">✨ Подарочный</button>
         <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="discountView">🎟 Скидка по датам</button>
-        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="ledgerView">📋 Учёт (<span id="countBadge">0</span>)</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="ledgerView">📋 База купонов (<span id="countBadge">0</span>)</button>
       </nav>
       <div class="cloud-controls">
+        <div class="actor-picker" title="Кто сейчас работает в базе (фиксируется при выдаче и погашении)">
+          <label for="adminActorSelect" class="actor-label">👤 Админ:</label>
+          <select id="adminActorSelect" class="actor-select" aria-label="Выберите администратора">
+            <option value="Ирина">Ирина</option>
+            <option value="Анастасия">Анастасия</option>
+            <option value="Администратор">Администратор</option>
+            <option value="__custom__">Другое имя…</option>
+          </select>
+          <input id="adminActorCustom" type="text" class="actor-custom" placeholder="Ваше имя" maxlength="40" style="display:none;">
+        </div>
         <span id="cloudStatus" class="cloud-badge cloud-badge--off">🔒 Введите ключ</span>
         <button type="button" id="cloudRefreshBtn" class="btn-outline btn-sm" title="Синхронизировать с облаком" aria-label="Синхронизировать с облаком">🔄</button>
         <button type="button" id="cloudKeyBtn" class="btn-outline btn-sm">🔑 Ключ</button>
@@ -42,7 +52,7 @@
     <div class="card cloud-setup">
       <div>
         <strong>☁️ Единая облачная база (ПК + телефоны + Telegram-бот)</strong>
-        <div class="brand-sub">Введите секретный ключ администратора один раз, чтобы синхронизировать сертификаты на этом устройстве.</div>
+        <div class="brand-sub">Введите секретный ключ администратора один раз, чтобы видеть общую базу и кто какие купоны закрыл.</div>
       </div>
       <form id="cloudKeyForm" class="cloud-key-form">
         <input id="cloudKeyInput" type="password" placeholder="Ключ администратора..." autocomplete="off" required>
@@ -110,12 +120,29 @@
           </div>
 
           <div class="field">
-            <label for="certWish">Тёплое пожелание</label>
-            <input id="certWish" type="text" value="Забота, красота и комфорт без стресса!" maxlength="70">
+            <label>Способ оплаты в салоне (для отчётности)</label>
+            <div class="presets pay-pills">
+              <button type="button" class="preset-btn is-active" data-pay="Карта / Терминал">💳 Карта / Терминал</button>
+              <button type="button" class="preset-btn" data-pay="Наличные">💵 Наличные</button>
+              <button type="button" class="preset-btn" data-pay="Перевод / СБП">📲 Перевод / СБП</button>
+              <button type="button" class="preset-btn" data-pay="YCLIENTS">📅 YCLIENTS</button>
+            </div>
+            <input id="certPaymentMethod" type="hidden" value="Карта / Терминал">
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="certWish">Тёплое пожелание</label>
+              <input id="certWish" type="text" value="Забота, красота и комфорт без стресса!" maxlength="70">
+            </div>
+            <div class="field">
+              <label for="certNote">Внутренняя заметка (необязательно)</label>
+              <input id="certNote" type="text" maxlength="120" placeholder="Например: оплачено в салоне">
+            </div>
           </div>
 
           <div class="form-actions row-actions">
-            <button type="submit" class="btn-gold">💾 Сохранить в учёт и скачать PNG</button>
+            <button type="submit" class="btn-gold">💾 Сохранить в общую базу и скачать PNG</button>
             <button type="button" id="copyGiftSyncBtn" class="btn-outline">🤖 Команда для Telegram-бота</button>
           </div>
           <div id="saveToast" class="toast" aria-live="polite"></div>
@@ -196,13 +223,19 @@
             </div>
           </div>
 
-          <div class="field">
-            <label for="discWish">Повод / комментарий</label>
-            <input id="discWish" type="text" value="Персональное приглашение от «Элвис Пёсли»" maxlength="70">
+          <div class="row-2">
+            <div class="field">
+              <label for="discWish">Повод / комментарий</label>
+              <input id="discWish" type="text" value="Персональное приглашение от «Элвис Пёсли»" maxlength="70">
+            </div>
+            <div class="field">
+              <label for="discNote">Внутренняя заметка (необязательно)</label>
+              <input id="discNote" type="text" maxlength="120" placeholder="Например: возврат клиента">
+            </div>
           </div>
 
           <div class="form-actions row-actions">
-            <button type="submit" class="btn-gold">💾 Сохранить скидку и скачать PNG</button>
+            <button type="submit" class="btn-gold">💾 Сохранить в общую базу и скачать PNG</button>
             <button type="button" id="copyDiscSyncBtn" class="btn-outline">🤖 Команда для Telegram-бота</button>
           </div>
           <div id="discToast" class="toast" aria-live="polite"></div>
@@ -221,41 +254,66 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 3: ЕДИНЫЙ УЧЁТ СЕРТИФИКАТОВ И СКИДОК -->
+    <!-- ВКЛАДКА 3: ЕДИНАЯ БАЗА КУПОНОВ И СЕРТИФИКАТОВ -->
     <section id="ledgerView" class="view" role="tabpanel">
-      <div class="stats-grid">
+      <div class="stats-grid stats-grid-4">
         <div class="stat-box card">
-          <div class="stat-label">Всего выдано (сертификаты + скидки)</div>
-          <div class="stat-val" id="statTotalCount">0</div>
-        </div>
-        <div class="stat-box card">
-          <div class="stat-label">Активных подарочных на сумму</div>
+          <div class="stat-label">✅ Активные подарочные</div>
           <div class="stat-val text-gold" id="statActiveSum">0 ₽</div>
+          <div class="stat-sub" id="statActiveCount">0 шт.</div>
         </div>
         <div class="stat-box card">
-          <div class="stat-label">Погашено на сумму / Активных скидок</div>
+          <div class="stat-label">☑ Погашено за всё время</div>
           <div class="stat-val" id="statUsedSum">0 ₽</div>
+          <div class="stat-sub" id="statUsedCount">0 шт. (включая скидки)</div>
         </div>
+        <div class="stat-box card">
+          <div class="stat-label">🎟 Активные скидки</div>
+          <div class="stat-val" id="statDiscActive">0 шт.</div>
+          <div class="stat-sub" id="statTotalCount">Всего в базе: 0</div>
+        </div>
+        <button type="button" id="statExpiringBtn" class="stat-box card stat-btn-card" title="Нажмите, чтобы отфильтровать купоны с истекающим сроком">
+          <div class="stat-label">⏳ Скоро истекают (≤14 дн.)</div>
+          <div class="stat-val" id="statExpiringSoon">0 шт.</div>
+          <div class="stat-sub">Нажмите для фильтра</div>
+        </button>
       </div>
 
       <div class="card toolbar-card">
         <div class="toolbar-top">
-          <input id="searchInput" type="search" class="search-input" aria-label="Поиск сертификатов и скидок" placeholder="Поиск по номеру (EP-... / SK-...), имени или телефону...">
+          <input id="searchInput" type="search" class="search-input" aria-label="Поиск сертификатов и скидок" placeholder="Поиск: код, имя, телефон, кто выдал или погасил, заметка...">
+          <select id="sortSelect" class="sort-select" aria-label="Сортировка">
+            <option value="newest">Сначала новые</option>
+            <option value="expiring">По сроку окончания</option>
+            <option value="amount">По сумме (убыв.)</option>
+            <option value="used_recent">Недавно погашенные</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="Вид списка">
+            <button type="button" class="pill-btn is-active" data-mode="cards">🃏 Карточки</button>
+            <button type="button" class="pill-btn" data-mode="table">📊 Таблица</button>
+          </div>
+        </div>
+
+        <div class="toolbar-mid">
           <div class="filter-pills" id="typeFilters">
             <button type="button" class="pill-btn is-active" data-type="all">Все типы</button>
-            <button type="button" class="pill-btn" data-type="gift">Подарочные</button>
-            <button type="button" class="pill-btn" data-type="discount">Скидки по датам</button>
+            <button type="button" class="pill-btn" data-type="gift">🎁 Подарочные</button>
+            <button type="button" class="pill-btn" data-type="discount">🎟 Скидки</button>
           </div>
           <div class="filter-pills" id="statusFilters">
             <button type="button" class="pill-btn is-active" data-status="all">Все</button>
-            <button type="button" class="pill-btn" data-status="active">Активные</button>
-            <button type="button" class="pill-btn" data-status="used">Использованные</button>
+            <button type="button" class="pill-btn" data-status="active">✅ Активные</button>
+            <button type="button" class="pill-btn" data-status="used">☑ Погашенные</button>
+            <button type="button" class="pill-btn" data-status="scheduled">⏳ Ожидают</button>
+            <button type="button" class="pill-btn" data-status="expired">⌛ Истёкшие</button>
+            <button type="button" class="pill-btn" data-status="expiring">🔥 Скоро ≤14 дн.</button>
           </div>
         </div>
+
         <div class="toolbar-bottom">
           <button type="button" id="cloudUploadLocalBtn" class="btn-outline btn-sm" style="display:none;">☁️ Выгрузить локальные в облако</button>
-          <button type="button" id="exportCsvBtn" class="btn-outline btn-sm">📊 Выгрузить в Excel / Google Таблицы (.CSV)</button>
-          <button type="button" id="exportJsonBtn" class="btn-outline btn-sm">💾 Сохранить базу для бота / переноса (.JSON)</button>
+          <button type="button" id="exportCsvBtn" class="btn-outline btn-sm">📊 Выгрузить в Excel (.CSV)</button>
+          <button type="button" id="exportJsonBtn" class="btn-outline btn-sm">💾 Резервная копия (.JSON)</button>
           <button type="button" id="importJsonBtn" class="btn-outline btn-sm">📂 Загрузить базу (.JSON)</button>
           <input id="importJsonInput" type="file" accept=".json,application/json" hidden>
         </div>
@@ -265,8 +323,39 @@
     </section>
   </main>
 
-  <script src="qrcode.js?v=3"></script>
-  <script src="card-renderer.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <!-- МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ ПОГАШЕНИЯ -->
+  <div id="redeemModal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="redeemModalTitle">
+    <div class="card modal-card">
+      <h3 id="redeemModalTitle">Погасить сертификат</h3>
+      <p id="redeemModalDesc" class="modal-desc"></p>
+      <div class="field">
+        <label for="redeemActorInput">Кто гасит (сотрудник)</label>
+        <input id="redeemActorInput" type="text" maxlength="60" required>
+      </div>
+      <div class="field">
+        <label for="redeemNoteInput">Комментарий к визиту (необязательно)</label>
+        <input id="redeemNoteInput" type="text" maxlength="140" placeholder="Например: комплекс для корги Марса">
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="redeemConfirmBtn" class="btn-ok">✓ Подтвердить погашение</button>
+        <button type="button" id="redeemCancelBtn" class="btn-outline">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ИСТОРИЯ ДЕЙСТВИЙ -->
+  <div id="historyModal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="card modal-card">
+      <h3 id="historyModalTitle">История операций</h3>
+      <div id="historyModalBody" class="history-list"></div>
+      <div class="modal-actions">
+        <button type="button" id="historyCloseBtn" class="btn-outline">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="qrcode.js?v=4"></script>
+  <script src="card-renderer.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
