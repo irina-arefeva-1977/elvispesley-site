@@ -708,4 +708,40 @@ document.addEventListener("DOMContentLoaded", () => {
       trackGoal("click_max");
     }
   });
+
+  // ---------------------------------------------------------------------------
+  // 12. Маленькие детали UX: прогресс чтения, статус салона по МСК, scroll-spy
+  // ---------------------------------------------------------------------------
+  const scrollProgress = document.getElementById("scrollProgress");
+  const navLinks = Array.from(document.querySelectorAll('.nav a[href^="#"]'));
+  const navSections = navLinks
+    .map((a) => ({ a, el: document.querySelector(a.getAttribute("href")) }))
+    .filter((item) => item.el);
+
+  const updateScrollDetails = () => {
+    if (scrollProgress) {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      scrollProgress.style.width = `${pct.toFixed(1)}%`;
+    }
+    if (navSections.length) {
+      const pos = window.scrollY + 140;
+      let current = null;
+      for (const s of navSections) {
+        if (s.el.offsetTop <= pos) current = s;
+      }
+      navLinks.forEach((a) => a.classList.toggle("is-active", Boolean(current && current.a === a)));
+    }
+  };
+  window.addEventListener("scroll", updateScrollDetails, { passive: true });
+  updateScrollDetails();
+
+  const liveEl = document.getElementById("salonLiveStatus");
+  if (liveEl) {
+    const mskHour = new Date(Date.now() + 3 * 3600 * 1000).getUTCHours();
+    const isOpen = mskHour >= 10 && mskHour < 21;
+    liveEl.innerHTML = isOpen
+      ? `• <span class="live-dot" aria-hidden="true"></span> Открыто до 21:00`
+      : `• <span class="live-dot live-dot--closed" aria-hidden="true"></span> Откроемся в 10:00`;
+  }
 });
