@@ -26,7 +26,7 @@
       </div>
       <nav class="nav-tabs" role="tablist">
         <button type="button" class="nav-tab is-active" role="tab" aria-selected="true" data-view="issueView">✨ Подарочный</button>
-        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="discountView">🎟 Скидка по датам</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="discountView">🎟 Купон по акции</button>
         <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="ledgerView">📋 База купонов (<span id="countBadge">0</span>)</button>
       </nav>
       <div class="cloud-controls">
@@ -164,78 +164,73 @@
     <section id="discountView" class="view" role="tabpanel">
       <div class="issue-grid">
         <form id="discForm" class="card form-card">
-          <h2>Сертификат на скидку по датам</h2>
+          <h2>Купон по акции</h2>
+          <p class="preview-hint">Купоны выдаются только новым клиентам и только по действующим акциям салона. Сумма и срок подставляются автоматически, повторно одному клиенту купон не выдаётся.</p>
+
+          <div class="field">
+            <label for="discPromo">Акция</label>
+            <select id="discPromo" required><option value="">Загрузка акций…</option></select>
+          </div>
 
           <div class="row-2">
             <div class="field">
-              <label for="discCode">Код купона</label>
-              <input id="discCode" type="text" maxlength="32" required>
+              <label for="discPhone">Телефон клиента (обязательно)</label>
+              <input id="discPhone" type="tel" placeholder="+7 (999) 000-00-00" required>
             </div>
             <div class="field">
-              <label for="discCondition">Условие действия</label>
-              <input id="discCondition" type="text" value="на полный комплекс с мытьём" maxlength="70" required>
+              <label for="discRecipient">Имя клиента / кличка питомца</label>
+              <input id="discRecipient" type="text" placeholder="Например: Ольга и корги Ричи">
+            </div>
+          </div>
+
+          <div class="field" id="discBdayWrap" style="display:none;">
+            <label for="discBday">Дата рождения питомца (ДД.ММ)</label>
+            <input id="discBday" type="text" maxlength="10" placeholder="15.05">
+          </div>
+
+          <div class="field" id="discPartnerWrap" style="display:none;">
+            <label for="discNote">Кто кого пригласил (имя или телефон друга) — обязательно</label>
+            <input id="discNote" type="text" maxlength="120" placeholder="Например: пригласила Анна, +7 900 000-00-00">
+          </div>
+
+          <div class="field" id="discConfirmWrap" style="display:none;">
+            <label style="display:flex;gap:10px;align-items:flex-start;">
+              <input id="discConfirmNew" type="checkbox" style="width:auto;margin-top:4px;">
+              <span>Подтверждаю: клиент впервые в салоне (проверено в YCLIENTS)</span>
+            </label>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="discCode">Код купона (создаётся автоматически)</label>
+              <input id="discCode" type="text" maxlength="32" required readonly>
+            </div>
+            <div class="field">
+              <label for="discTitle">Размер скидки</label>
+              <input id="discTitle" type="text" readonly>
             </div>
           </div>
 
           <div class="row-2">
             <div class="field">
               <label for="discValidFrom">Действует с</label>
-              <input id="discValidFrom" type="date" required>
+              <input id="discValidFrom" type="date" readonly>
             </div>
             <div class="field">
               <label for="discValidTo">Действует по</label>
-              <input id="discValidTo" type="date" required>
+              <input id="discValidTo" type="date" readonly>
             </div>
           </div>
 
           <div class="field">
-            <label>Быстрый выбор скидки</label>
-            <div class="presets">
-              <button type="button" class="preset-btn" data-target="disc" data-amount="300" data-label="−300 ₽">−300 ₽</button>
-              <button type="button" class="preset-btn is-active" data-target="disc" data-amount="500" data-label="−500 ₽">−500 ₽</button>
-              <button type="button" class="preset-btn" data-target="disc" data-amount="1000" data-label="−1 000 ₽">−1 000 ₽</button>
-              <button type="button" class="preset-btn" data-target="disc" data-amount="0" data-label="−10%">−10%</button>
-              <button type="button" class="preset-btn" data-target="disc" data-amount="0" data-label="−15%">−15%</button>
-              <button type="button" class="preset-btn" data-target="disc" data-amount="0" data-label="−20%">−20%</button>
-            </div>
+            <label for="discCondition">Условие</label>
+            <input id="discCondition" type="text" readonly>
           </div>
-
-          <div class="row-2">
-            <div class="field">
-              <label for="discTitle">Размер скидки на купоне</label>
-              <input id="discTitle" type="text" value="−500 ₽" required>
-            </div>
-            <div class="field">
-              <label for="discAmount">Сумма скидки (₽, если в рублях)</label>
-              <input id="discAmount" type="number" min="0" step="50" value="500">
-            </div>
-          </div>
-
-          <div class="row-2">
-            <div class="field">
-              <label for="discRecipient">Кому / кличка питомца</label>
-              <input id="discRecipient" type="text" placeholder="Например: Ольге и корги Ричи">
-            </div>
-            <div class="field">
-              <label for="discPhone">Телефон гостя (необязательно)</label>
-              <input id="discPhone" type="tel" placeholder="+7 (999) 000-00-00">
-            </div>
-          </div>
-
-          <div class="row-2">
-            <div class="field">
-              <label for="discWish">Повод / комментарий</label>
-              <input id="discWish" type="text" value="Персональное приглашение от «Элвис Пёсли»" maxlength="70">
-            </div>
-            <div class="field">
-              <label for="discNote">Внутренняя заметка (необязательно)</label>
-              <input id="discNote" type="text" maxlength="120" placeholder="Например: возврат клиента">
-            </div>
-          </div>
+          <input id="discAmount" type="hidden" value="0">
+          <input id="discWish" type="hidden" value="Персональное приглашение от «Элвис Пёсли»">
 
           <div class="form-actions row-actions">
-            <button type="submit" class="btn-gold">💾 Сохранить в общую базу и скачать PNG</button>
-            <button type="button" id="copyDiscSyncBtn" class="btn-outline">🤖 Команда для Telegram-бота</button>
+            <button type="submit" class="btn-gold">💾 Выдать купон и скачать PNG</button>
           </div>
           <div id="discToast" class="toast" aria-live="polite"></div>
         </form>
@@ -248,7 +243,7 @@
           <div class="canvas-wrap">
             <canvas id="discCanvas" width="1600" height="960"></canvas>
           </div>
-          <p class="preview-hint">Удобно для акций «при визите в будни», персональных приглашений и возврата гостей в выбранные даты.</p>
+          <p class="preview-hint">Купон действует только по выбранной акции и только в указанные даты.</p>
         </div>
       </div>
     </section>

@@ -98,7 +98,6 @@ const updateCloudUi = (ok, msg) => {
   const uploadBtn = document.getElementById("cloudUploadLocalBtn");
   const logoutBtn = document.getElementById("cloudLogoutBtn");
   const copyGiftBtn = document.getElementById("copyGiftSyncBtn");
-  const copyDiscBtn = document.getElementById("copyDiscSyncBtn");
   if (badge) {
     badge.className = `cloud-badge ${ok ? "cloud-badge--ok" : "cloud-badge--off"}`;
     badge.textContent = msg || (ok ? "☁️ Облако подключено" : "🔒 Введите ключ");
@@ -111,7 +110,6 @@ const updateCloudUi = (ok, msg) => {
   }
   // Если облако подключено, ручная кнопка /sync_add не нужна
   if (copyGiftBtn) copyGiftBtn.style.display = ok ? "none" : "inline-flex";
-  if (copyDiscBtn) copyDiscBtn.style.display = ok ? "none" : "inline-flex";
 };
 
 async function apiFetch(path, options = {}) {
@@ -131,7 +129,10 @@ async function apiFetch(path, options = {}) {
     throw new Error("unauthorized");
   }
   if (!res.ok || !data.ok) {
-    throw new Error(data.error || `HTTP ${res.status}`);
+    const err = new Error(data.error || `HTTP ${res.status}`);
+    err.userMessage = data.message || "";
+    err.data = data;
+    throw err;
   }
   return data;
 }
@@ -192,6 +193,9 @@ const getGiftFormData = () => ({
 
 const getDiscountFormData = () => ({
   type: "discount",
+  promoId: document.getElementById("discPromo").value,
+  bday: document.getElementById("discBday").value.trim(),
+  confirmNew: document.getElementById("discConfirmNew").checked,
   code: document.getElementById("discCode").value.trim().toUpperCase(),
   validFrom: document.getElementById("discValidFrom").value,
   expires: document.getElementById("discValidTo").value,
@@ -667,9 +671,59 @@ document.addEventListener("DOMContentLoaded", async () => {
   titleEl.addEventListener("input", () => {
     document.querySelectorAll('.preset-btn[data-target="gift"]').forEach((b) => b.classList.remove("is-active"));
   });
-  discTitleEl.addEventListener("input", () => {
-    document.querySelectorAll('.preset-btn[data-target="disc"]').forEach((b) => b.classList.remove("is-active"));
-  });
+  // ===== Акции: список приходит с сервера, суммы и сроки вручную не вводятся =====
+  const discPromoEl = document.getElementById("discPromo");
+  const discBdayEl = document.getElementById("discBday");
+  let promoList = [];
+  const addDaysLocal = (n) => addDaysIso(n);
+  const computePromoDates = (promo) => {
+    const today = todayIso();
+    if (!promo) return { from: "", to: "" };
+    if (promo.rule === "season") {
+      const y = Number(today.slice(0, 4));
+      const last = new Date(Date.UTC(y, 2, 0)).getUTCDate();
+      return { from: today, to: `${y}-02-${String(last).padStart(2, "0")}` };
+    }
+    if (promo.rule === "bday") {
+      const m = discBdayEl.value.trim().match(/^(\d{1,2})\.(\d{1,2})(?:\.\d{2,4})?$/);
+      if (!m) return { from: "", to: "" };
+      const dd = String(m[1]).padStart(2, "0");
+      const mm = String(m[2]).padStart(2, "0");
+      let cand = `${today.slice(0, 4)}-${mm}-${dd}`;
+      if (cand < today) cand = `${Number(today.slice(0, 4)) + 1}-${mm}-${dd}`;
+      return { from: cand, to: cand };
+    }
+    return { from: today, to: addDaysLocal(30) };
+  };
+  const refreshPromoUi = () => {
+    const promo = promoList.find((p) => p.id === discPromoEl.value);
+    document.getElementById("discBdayWrap").style.display = promo && promo.rule === "bday" ? "block" : "none";
+    document.getElementById("discPartnerWrap").style.display = promo && promo.rule === "friend" ? "block" : "none";
+    document.getElementById("discConfirmWrap").style.display = promo && promo.rule === "first" ? "block" : "none";
+    discTitleEl.value = promo ? promo.title : "";
+    discAmountEl.value = promo ? promo.amount : 0;
+    document.getElementById("discCondition").value = promo ? promo.condition : "";
+    const d = computePromoDates(promo);
+    discFromEl.value = d.from;
+    discToEl.value = d.to;
+    drawDiscountPreview();
+  };
+  const loadPromos = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/promos`);
+      const data = await res.json();
+      promoList = (data && data.items) || [];
+    } catch (e) {
+      promoList = [];
+    }
+    discPromoEl.innerHTML = promoList.length
+      ? '<option value="">— выберите акцию —</option>' + promoList.map((p) => `<option value="${p.id}">${p.title}</option>`).join("")
+      : '<option value="">Не удалось загрузить акции — обновите страницу</option>';
+    refreshPromoUi();
+  };
+  discPromoEl.addEventListener("change", refreshPromoUi);
+  discBdayEl.addEventListener("input", refreshPromoUi);
+  loadPromos();
 
   ["certCode", "certExpires", "certTitle", "certAmount", "certBuyer", "certPhone", "certRecipient", "certWish"].forEach((id) => {
     document.getElementById(id).addEventListener("input", drawGiftPreview);
@@ -758,14 +812,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     const form = e.currentTarget;
     const submitBtn = form.querySelector('button[type="submit"]');
     const data = getDiscountFormData();
-    if (!/^[A-Z0-9_-]{3,32}$/.test(data.code)) {
-      alert("Код купона может содержать только латинские буквы, цифры, дефис и _ (от 3 до 32 символов).");
-      return;
-    }
-    if (data.validFrom && data.validTo && data.validTo < data.validFrom) {
-      alert("Дата окончания действия не может быть раньше даты начала!");
-      return;
-    }
+    const promo = promoList.find((p) => p.id === data.promoId);
+    if (!promo) { alert("Выберите акцию из списка."); return; }
+    if (!data.phone || data.phone.replace(/\D/g, "").length < 10) { alert("Укажите телефон клиента."); return; }
+    if (promo.rule === "first" && !data.confirmNew) { alert("Подтвердите, что клиент впервые в салоне (проверьте в YCLIENTS)."); return; }
+    if (promo.rule === "friend" && data.note.length < 3) { alert("Укажите, кто кого пригласил."); return; }
+    if (promo.rule === "bday" && !data.validFrom) { alert("Укажите дату рождения питомца в формате ДД.ММ."); return; }
+    if (!getAdminKey()) { alert("Введите ключ облака: купоны выдаются только через общую базу."); return; }
 
     const actor = getCurrentActor();
     let record = {
@@ -791,19 +844,18 @@ document.addEventListener("DOMContentLoaded", async () => {
           updateCloudUi(true, `☁️ Облако (${state.items.length})`);
         } catch (err) {
           if (err.message === "code_exists") {
-            alert(`Код ${record.code} уже существует в базе! Укажите другой код.`);
+            alert(`Код ${record.code} уже существует в базе! Обновите страницу.`);
             return;
           }
-          alert("⚠ Не удалось сохранить в облако (" + err.message + "). Запись сохранена локально с пометкой «Локально».");
-        }
-      }
-      if (!savedInCloud) {
-        if (state.items.some((x) => String(x.code || "").toUpperCase() === record.code)) {
-          alert(`Код ${record.code} уже есть в локальном списке! Укажите другой код.`);
+          if (err.message === "duplicate" && err.data && err.data.item) {
+            alert(`⛔ Этому клиенту уже выдан купон ${err.data.item.code}. Повторно не выдаётся.`);
+            return;
+          }
+          alert("⛔ Купон не выдан: " + (err.userMessage || err.message));
           return;
         }
-        state.items.unshift(record);
       }
+      if (!savedInCloud) return;
       saveLocalItems();
       updateCloudUi(state.cloudOk, state.cloudOk ? `☁️ Облако (${state.items.filter((x) => !x.dirty).length})` : undefined);
       renderLedger();
@@ -821,7 +873,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("discRecipient").value = "";
       document.getElementById("discPhone").value = "";
       document.getElementById("discNote").value = "";
-      drawDiscountPreview();
+      document.getElementById("discBday").value = "";
+      document.getElementById("discConfirmNew").checked = false;
+      refreshPromoUi();
       setTimeout(() => { discToastEl.textContent = ""; }, 5000);
     } finally {
       if (submitBtn) submitBtn.disabled = false;
@@ -845,10 +899,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     copyText(buildSyncCommand(rec), toastEl, "✓ Команда /sync_add скопирована!");
   });
 
-  document.getElementById("copyDiscSyncBtn").addEventListener("click", () => {
-    const rec = { ...getDiscountFormData(), issued: todayIso(), status: "active" };
-    copyText(buildSyncCommand(rec), discToastEl, "✓ Команда /sync_add скопирована!");
-  });
 
   document.getElementById("searchInput").addEventListener("input", (e) => {
     state.search = e.target.value;
