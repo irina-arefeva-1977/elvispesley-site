@@ -105,99 +105,56 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   applySeasonLook();
 
-  // Web Audio синтезатор короткого рок-н-ролльного риффа и мягких FX (Пункт 3 — выкл. по умолчанию)
+  // Живые студийные звуки гитары и мягких эффектов (Пункт 3 — выкл. по умолчанию)
   let soundEnabled = false;
-  let audioCtx = null;
+  let currentAudio = null;
+  const SOUND_BANK = {
+    riff: { src: "audio/guitar-riff.mp3?v=1", volume: 0.42 },
+    chord: { src: "audio/guitar-chord.mp3?v=1", volume: 0.4 },
+    chime: { src: "audio/sparkle.mp3?v=1", volume: 0.36 },
+    whoosh: { src: "audio/whoosh.mp3?v=1", volume: 0.34 },
+  };
+  const audioPool = {};
 
-  const ensureAudio = () => {
-    if (!soundEnabled) return null;
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    if (!audioCtx) audioCtx = new Ctx();
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-    return audioCtx;
+  const stopCurrentAudio = () => {
+    if (!currentAudio) return;
+    try {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    } catch (_) {}
+    currentAudio = null;
   };
 
-  const playGuitarRiff = () => {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    // Мягкий тёплый рок-н-ролльный перебор (E3 - G3 - A3 - B3 - E4)
-    const notes = [
-      [164.81, 0.0, 0.22],
-      [196.0, 0.19, 0.2],
-      [220.0, 0.37, 0.22],
-      [246.94, 0.56, 0.22],
-      [293.66, 0.76, 0.18],
-      [329.63, 0.94, 0.52],
-    ];
-    notes.forEach(([freq, offset, dur]) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const filter = ctx.createBiquadFilter();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(freq, now + offset);
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(1450, now + offset);
-      filter.frequency.exponentialRampToValueAtTime(520, now + offset + dur);
-      gain.gain.setValueAtTime(0.0001, now + offset);
-      gain.gain.linearRampToValueAtTime(0.065, now + offset + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + offset);
-      osc.stop(now + offset + dur + 0.02);
-    });
+  const playSound = (key) => {
+    if (!soundEnabled) return;
+    const cfg = SOUND_BANK[key];
+    if (!cfg) return;
+    try {
+      let a = audioPool[key];
+      if (!a) {
+        a = new Audio(cfg.src);
+        a.preload = "auto";
+        audioPool[key] = a;
+      }
+      stopCurrentAudio();
+      a.volume = cfg.volume;
+      a.currentTime = 0;
+      currentAudio = a;
+      const p = a.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch (_) {}
   };
 
-  const playChime = () => {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now + i * 0.07);
-      gain.gain.setValueAtTime(0.0001, now + i * 0.07);
-      gain.gain.linearRampToValueAtTime(0.055, now + i * 0.07 + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 0.28);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + i * 0.07);
-      osc.stop(now + i * 0.07 + 0.3);
-    });
-  };
-
-  const playWhoosh = () => {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const dur = 0.65;
-    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    const filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(600, ctx.currentTime);
-    filter.frequency.exponentialRampToValueAtTime(1600, ctx.currentTime + 0.35);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.045, ctx.currentTime + 0.12);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    src.start();
-  };
+  const playGuitarRiff = () => playSound("riff");
+  const playGuitarChord = () => playSound("chord");
+  const playChime = () => playSound("chime");
+  const playWhoosh = () => playSound("whoosh");
 
   const updateSoundBtn = () => {
     if (!soundBtn) return;
     soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
     soundBtn.classList.toggle("is-on", soundEnabled);
-    soundBtn.title = soundEnabled ? "Выключить гитарные звуки" : "Включить короткий звук сцен";
+    soundBtn.title = soundEnabled ? "Выключить звук номеров" : "Включить живые звуки (гитара и эффекты)";
   };
   updateSoundBtn();
 
@@ -205,7 +162,11 @@ document.addEventListener("DOMContentLoaded", () => {
     soundBtn.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
       updateSoundBtn();
-      if (soundEnabled) playChime();
+      if (soundEnabled) {
+        playGuitarChord();
+      } else {
+        stopCurrentAudio();
+      }
     });
   }
 
@@ -487,9 +448,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const maxX = getMaxWalkX();
       walkReverse = true;
       walkTarget = xPos > maxX * 0.4 ? Math.max(0, xPos - 140) : Math.min(maxX, xPos + 140);
+      playGuitarChord();
       if (!fromUserClick) showCue("Хи-хи! 🕺", 1700);
     } else if (name === "happy" || name === "salute") {
-      playChime();
+      playGuitarChord();
     }
 
     const labels = {
