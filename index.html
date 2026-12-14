@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 
   <script type="application/ld+json">
   {
@@ -1726,7 +1726,7 @@
 
                   <div class="rig-torso" id="rigTorso">
                     <img class="rig-part rig-torso-img" src="img/elvis-rig/torso.webp" alt="" width="60" height="95" draggable="false">
-                    <span class="rig-lapel-pin" id="rigLapelPin" hidden aria-hidden="true">🌹</span>
+                    <div class="rig-lapel-pin" id="rigLapelPin" hidden aria-hidden="true"></div>
                   </div>
 
                   <div class="rig-arm-l-group" id="rigArmLGroup">
@@ -1741,13 +1741,16 @@
                     <img class="rig-part rig-ear-r" id="rigEarR" src="img/elvis-rig/ear-r.webp" alt="" width="25" height="49" draggable="false">
                     <img class="rig-part rig-head" src="img/elvis-rig/head.webp" alt="Элвис Пёсли" width="52" height="76" draggable="false">
                     <img class="rig-part rig-pompadour" id="rigPompadour" src="img/elvis-rig/pompadour.webp" alt="" width="59" height="33" draggable="false">
-                    <svg class="rig-part rig-santa-hat" id="rigSantaHat" viewBox="0 0 64 42" width="64" height="42" hidden aria-hidden="true">
-                      <path d="M12 29 C16 8, 36 3, 52 14 C48 19, 43 22, 37 25 L12 29 Z" fill="#C92232" stroke="#7A111D" stroke-width="1.2"/>
-                      <path d="M16 25 C22 12, 37 8, 48 15" fill="none" stroke="#F04D5B" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
-                      <rect x="8" y="26" width="38" height="10" rx="5" fill="#FFF9F2" stroke="#E8DFD3" stroke-width="1"/>
-                      <circle cx="53" cy="18" r="6" fill="#FFF9F2" stroke="#E8DFD3" stroke-width="1"/>
-                    </svg>
+                    <div class="rig-part rig-santa-hat" id="rigSantaHat" hidden aria-hidden="true">
+                      <svg viewBox="0 0 64 42" width="64" height="42">
+                        <path d="M12 29 C16 8, 36 3, 52 14 C48 19, 43 22, 37 25 L12 29 Z" fill="#C92232" stroke="#7A111D" stroke-width="1.2"/>
+                        <path d="M16 25 C22 12, 37 8, 48 15" fill="none" stroke="#F04D5B" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+                        <rect x="8" y="26" width="38" height="10" rx="5" fill="#FFF9F2" stroke="#E8DFD3" stroke-width="1"/>
+                        <circle cx="53" cy="18" r="6" fill="#FFF9F2" stroke="#E8DFD3" stroke-width="1"/>
+                      </svg>
+                    </div>
                     <img class="rig-part rig-glasses" id="rigGlasses" src="img/elvis-rig/glasses.webp" alt="" width="46" height="21" draggable="false">
+                    <div class="rig-part rig-summer-glint" id="rigSummerGlint" hidden aria-hidden="true"></div>
                   </div>
 
                   <img class="rig-part rig-prop-comb" id="rigPropComb" src="img/elvis-rig/prop-comb.webp" alt="" width="41" height="45" draggable="false">
@@ -1792,7 +1795,7 @@
           class="elvis-helper__hide"
           id="elvisHideBtn"
           aria-label="Скрыть Элвиса с экрана"
-          title="Убрать Элвиса"
+          title="Свернуть Элвиса в кнопку в углу"
         >×</button>
       </div>
     </div>
@@ -1841,7 +1844,7 @@
           <button type="button" class="elvis-scene-btn" data-elvis-scene="nap">😴 Вздремнул</button>
           <button type="button" class="elvis-scene-btn" data-elvis-scene="moonwalk">🌙 Походка</button>
           <button type="button" class="elvis-scene-btn" data-elvis-scene="juggle">🤹 Гребень</button>
-          <button type="button" class="elvis-scene-btn" data-elvis-scene="polish">👞 Лоферы</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="polish">👞 Туфли</button>
           <button type="button" class="elvis-scene-btn" data-elvis-scene="patrol">🚶 Прогулка</button>
         </div>
 
@@ -1917,11 +1920,11 @@
       hidden
       aria-label="Вернуть помощника Элвиса"
     >
-      🎩 Элвис
+      🎩 Вернуть Элвиса
     </button>
   </div>
 
   <script src="script.js?v=6"></script>
-  <script src="elvis-theatre.js?v=1"></script>
+  <script src="elvis-theatre.js?v=2"></script>
 </body>
 </html>

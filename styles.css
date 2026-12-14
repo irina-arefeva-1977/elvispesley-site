@@ -3052,14 +3052,15 @@ body.nav-open .elvis-helper {
 .elvis-view[hidden],
 .elvis-fx[hidden],
 .rig-santa-hat[hidden],
-.rig-lapel-pin[hidden] {
+.rig-lapel-pin[hidden],
+.rig-summer-glint[hidden] {
   display: none !important;
 }
 
 .elvis-helper {
   position: fixed;
   inset: 0;
-  z-index: 66;
+  z-index: 74;
   pointer-events: none;
 }
 
@@ -3091,8 +3092,8 @@ body.nav-open .elvis-helper {
 
 .elvis-helper__actor {
   position: fixed;
-  right: 20px;
-  bottom: 16px;
+  right: 22px;
+  bottom: 22px;
   pointer-events: none;
   will-change: transform;
 }
@@ -3106,8 +3107,8 @@ body.nav-open .elvis-helper {
 
 .elvis-helper__trigger {
   position: relative;
-  width: 82px;
-  height: 134px;
+  width: 102px;
+  height: 164px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -3119,19 +3120,36 @@ body.nav-open .elvis-helper {
 .elvis-helper__shadow {
   position: absolute;
   left: 50%;
-  bottom: 2px;
-  width: 58px;
-  height: 12px;
+  bottom: 0;
+  width: 78px;
+  height: 18px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(8, 3, 18, 0.65) 0%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(246, 216, 123, 0.44) 0%, rgba(164, 118, 232, 0.18) 48%, transparent 74%);
+  box-shadow: 0 2px 10px rgba(246, 216, 123, 0.24);
   pointer-events: none;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.elvis-helper[data-season="winter"] .elvis-helper__shadow {
+  background: radial-gradient(ellipse at center, rgba(165, 232, 255, 0.46) 0%, rgba(246, 216, 123, 0.2) 50%, transparent 76%);
+  box-shadow: 0 2px 12px rgba(145, 224, 255, 0.28);
+}
+
+.elvis-helper[data-season="spring"] .elvis-helper__shadow {
+  background: radial-gradient(ellipse at center, rgba(255, 148, 184, 0.44) 0%, rgba(246, 216, 123, 0.22) 50%, transparent 76%);
+  box-shadow: 0 2px 12px rgba(255, 148, 184, 0.28);
+}
+
+.elvis-helper[data-season="summer"] .elvis-helper__shadow {
+  background: radial-gradient(ellipse at center, rgba(255, 215, 102, 0.52) 0%, rgba(255, 130, 80, 0.2) 52%, transparent 76%);
+  box-shadow: 0 2px 14px rgba(255, 215, 102, 0.34);
 }
 
 .elvis-helper__stage {
   position: relative;
-  width: 82px;
-  height: 134px;
+  width: 102px;
+  height: 164px;
   overflow: visible;
   pointer-events: none;
 }
@@ -3139,13 +3157,13 @@ body.nav-open .elvis-helper {
 .elvis-rig-scale {
   position: absolute;
   left: 50%;
-  bottom: 4px;
+  bottom: 6px;
   width: 160px;
   height: 270px;
-  transform: translateX(-50%) scale(0.47);
+  transform: translateX(-50%) scale(0.58);
   transform-origin: bottom center;
   overflow: visible;
-  filter: drop-shadow(0 8px 14px rgba(10, 3, 24, 0.48));
+  filter: drop-shadow(0 0 7px rgba(246, 216, 123, 0.34)) drop-shadow(0 8px 14px rgba(8, 2, 18, 0.72));
 }
 
 .elvis-rig,
@@ -3225,12 +3243,20 @@ body.nav-open .elvis-helper {
 
 .rig-lapel-pin {
   position: absolute;
-  left: 12px;
+  left: 10px;
   top: 20px;
-  font-size: 16px;
-  line-height: 1;
-  z-index: 2;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+  width: 24px;
+  height: 24px;
+  display: block;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+}
+
+.rig-lapel-pin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .rig-head-group {
@@ -3283,11 +3309,17 @@ body.nav-open .elvis-helper {
 
 .rig-santa-hat {
   z-index: 4;
-  left: 46px;
-  top: -18px;
-  width: 64px;
-  height: 42px;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  left: 45px;
+  top: -13px;
+  width: 66px;
+  height: 44px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+
+.rig-santa-hat svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .rig-glasses {
@@ -3297,6 +3329,18 @@ body.nav-open .elvis-helper {
   width: 46px;
   height: 21px;
   transform-origin: 23.0px 10.1px;
+}
+
+.rig-summer-glint {
+  z-index: 6;
+  left: 62px;
+  top: 41px;
+  width: 42px;
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(120deg, transparent 15%, rgba(110, 235, 255, 0.65) 45%, rgba(255, 230, 120, 0.72) 60%, transparent 82%);
+  mix-blend-mode: screen;
+  opacity: 0.9;
 }
 
 .rig-prop-guitar {
@@ -3499,7 +3543,7 @@ body.nav-open .elvis-helper {
 .elvis-helper__mini-speech {
   position: absolute;
   right: 8px;
-  bottom: 140px;
+  bottom: 172px;
   max-width: 190px;
   padding: 7px 11px;
   border-radius: 14px 14px 4px 14px;
@@ -3542,33 +3586,45 @@ body.nav-open .elvis-helper {
 /* Мини-капсула возврата */
 .elvis-helper__mini {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
-  padding: 10px 15px;
+  right: 20px;
+  bottom: 20px;
+  padding: 10px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(212, 175, 55, 0.6);
-  background: linear-gradient(135deg, rgba(35, 14, 62, 0.96), rgba(18, 7, 34, 0.96));
+  border: 1.5px solid #F2CD6B;
+  background: linear-gradient(135deg, rgba(42, 16, 74, 0.97), rgba(20, 8, 38, 0.98));
   color: #FFEBB5;
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   pointer-events: auto;
-  box-shadow: 0 10px 24px rgba(9, 3, 20, 0.55);
+  box-shadow: 0 10px 26px rgba(9, 3, 20, 0.7), 0 0 16px rgba(212, 175, 55, 0.4);
+  animation: elvisMiniPop 0.3s cubic-bezier(0.2, 0.85, 0.3, 1);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+@keyframes elvisMiniPop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .elvis-helper__mini:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(9, 3, 20, 0.7), 0 0 14px rgba(212, 175, 55, 0.35);
+  box-shadow: 0 14px 28px rgba(9, 3, 20, 0.75), 0 0 20px rgba(242, 205, 107, 0.55);
 }
 
 /* Раскрывающаяся 3-вкладочная панель помощника */
 .elvis-helper__panel {
   position: fixed;
   right: 20px;
-  bottom: 156px;
-  width: min(354px, calc(100vw - 24px));
+  bottom: 188px;
+  width: min(370px, calc(100vw - 24px));
   max-height: min(74vh, 560px);
   overflow-y: auto;
   padding: 14px;
@@ -3687,27 +3743,28 @@ body.nav-open .elvis-helper {
 /* Сезонные образы */
 .elvis-season-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 4px;
   margin-bottom: 10px;
 }
 
 .elvis-season-label {
-  font-size: 11px;
-  color: rgba(247, 239, 227, 0.68);
-  margin-right: 2px;
+  display: none;
 }
 
 .elvis-season-btn {
-  padding: 4px 7px;
+  flex: 1 1 auto;
+  text-align: center;
+  padding: 5px 4px;
   border-radius: 999px;
   border: 1px solid rgba(212, 175, 55, 0.22);
   background: rgba(255, 255, 255, 0.04);
-  color: rgba(247, 239, 227, 0.82);
+  color: rgba(247, 239, 227, 0.85);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.16s ease;
 }
@@ -3752,6 +3809,13 @@ body.nav-open .elvis-helper {
   background: rgba(212, 175, 55, 0.16);
   border-color: rgba(232, 197, 104, 0.65);
   transform: translateY(-1px);
+}
+
+.elvis-scene-btn.is-playing {
+  background: linear-gradient(135deg, rgba(232, 197, 104, 0.34), rgba(212, 175, 55, 0.16));
+  border-color: #F6D87B;
+  color: #FFF3C4;
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.38);
 }
 
 .elvis-scene-btn--pet {
@@ -3941,30 +4005,49 @@ body.nav-open .elvis-helper {
 @media (max-width: 680px) {
   .elvis-helper__actor {
     right: 10px;
-    bottom: 10px;
+    bottom: 76px;
+  }
+
+  .elvis-helper__mini {
+    right: 12px;
+    bottom: 76px;
+    padding: 9px 14px;
+    font-size: 12.5px;
   }
 
   .elvis-helper__trigger,
   .elvis-helper__stage {
-    width: 64px;
-    height: 106px;
+    width: 80px;
+    height: 130px;
   }
 
   .elvis-rig-scale {
-    transform: translateX(-50%) scale(0.36);
+    bottom: 4px;
+    transform: translateX(-50%) scale(0.46);
   }
 
   .elvis-helper__mini-speech {
-    bottom: 112px;
+    bottom: 136px;
     right: 4px;
     font-size: 11.5px;
   }
 
   .elvis-helper__panel {
     right: 12px;
-    bottom: 120px;
+    bottom: 212px;
+    max-height: calc(100dvh - 228px);
     width: calc(100vw - 24px);
     padding: 12px;
+  }
+
+  .elvis-season-row {
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+
+  .elvis-season-btn {
+    font-size: 10px;
+    padding: 4px 3px;
   }
 
   .elvis-scenes-grid {
@@ -3975,15 +4058,5 @@ body.nav-open .elvis-helper {
   .elvis-scene-btn {
     font-size: 11px;
     padding: 6px 4px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .elvis-track-paw,
-  .elvis-particle,
-  .elvis-fx--wind,
-  .elvis-fx--shoe-spark,
-  .elvis-fx--zzz span {
-    animation: none !important;
   }
 }

@@ -45,6 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const rigComb = document.getElementById("rigPropComb");
   const rigSantaHat = document.getElementById("rigSantaHat");
   const rigLapelPin = document.getElementById("rigLapelPin");
+  const rigSummerGlint = document.getElementById("rigSummerGlint");
 
   // Сценические оверлеи
   const fxSpotlight = document.getElementById("fxSpotlight");
@@ -55,8 +56,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const fxZzz = document.getElementById("fxZzz");
 
   const BRIDGE = window.ElvisSiteBridge || {};
-  const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const MINIMIZED_KEY = "elvis_helper_minimized";
+  const REDUCED_MOTION = false;
+  const MINIMIZED_KEY = "elvis_helper_minimized_v2";
   const SEASON_KEY = "elvis_season_mode";
 
   // Статус работы салона по МСК
@@ -81,24 +82,26 @@ document.addEventListener("DOMContentLoaded", () => {
     seasonMode = localStorage.getItem(SEASON_KEY) || "auto";
   } catch (_) {}
 
+  const SEASON_PINS = {
+    winter: `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g stroke="#D9F4FF" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="3.3" y1="7" x2="20.7" y2="17"/><line x1="20.7" y1="7" x2="3.3" y2="17"/></g><circle cx="12" cy="12" r="3" fill="#FFF7D6" stroke="#7AD8FF" stroke-width="1.4"/></svg>`,
+    spring: `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 17 C7 13, 10 13, 11 16 C8 19, 6 19, 5 17 Z" fill="#46A84E"/><path d="M19 17 C17 13, 14 13, 13 16 C16 19, 18 19, 19 17 Z" fill="#46A84E"/><circle cx="12" cy="10" r="6.5" fill="#E32645" stroke="#8C0F26" stroke-width="1.2"/><path d="M9 10 C9 7.5, 14.5 7.5, 14.5 10 C14.5 12.2, 10.5 12.5, 10.5 10.2" fill="none" stroke="#FFC2CE" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    summer: `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="6" r="4.2" fill="#FF5D8F"/><circle cx="17.7" cy="10.2" r="4.2" fill="#FF709D"/><circle cx="15.5" cy="16.8" r="4.2" fill="#FF5D8F"/><circle cx="8.5" cy="16.8" r="4.2" fill="#FF709D"/><circle cx="6.3" cy="10.2" r="4.2" fill="#FF5D8F"/><circle cx="12" cy="12" r="3.4" fill="#FFE066" stroke="#D98200" stroke-width="1"/></svg>`,
+    classic: `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><polygon points="13,2 6,13 11.5,13 10,22 18,10.5 12.5,10.5" fill="#FFD95E" stroke="#9B6800" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+  };
+
   const applySeasonLook = () => {
     const active = seasonMode === "auto" ? detectAutoSeason() : seasonMode;
     helper.setAttribute("data-season", active);
-    if (rigSantaHat) rigSantaHat.hidden = active !== "winter";
+    if (rigSantaHat) rigSantaHat.toggleAttribute("hidden", active !== "winter");
+    if (rigSummerGlint) rigSummerGlint.toggleAttribute("hidden", active !== "summer");
     if (rigLapelPin) {
-      if (active === "spring") {
-        rigLapelPin.textContent = "🌹";
-        rigLapelPin.hidden = false;
-      } else if (active === "summer") {
-        rigLapelPin.textContent = "🌺";
-        rigLapelPin.hidden = false;
-      } else {
-        rigLapelPin.hidden = true;
-      }
+      rigLapelPin.innerHTML = SEASON_PINS[active] || SEASON_PINS.classic;
+      rigLapelPin.toggleAttribute("hidden", false);
     }
     document.querySelectorAll("[data-season-btn]").forEach((b) => {
       b.classList.toggle("is-active", b.getAttribute("data-season-btn") === seasonMode);
     });
+    return active;
   };
   applySeasonLook();
 
@@ -422,7 +425,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }, ms);
   };
 
+  const setPlayingButton = (name) => {
+    document.querySelectorAll("[data-elvis-scene]").forEach((b) => {
+      b.classList.toggle("is-playing", Boolean(name) && b.getAttribute("data-elvis-scene") === name);
+    });
+  };
+
   const clearSceneFx = () => {
+    setPlayingButton("");
     if (fxSpotlight) fxSpotlight.hidden = true;
     if (fxFluff) fxFluff.hidden = true;
     if (fxWind) fxWind.hidden = true;
@@ -434,6 +444,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const startScene = (name, fromUserClick = false) => {
     if (minimized || REDUCED_MOTION) return;
     clearSceneFx();
+    setPlayingButton(name);
     walkTarget = null;
     walkReverse = false;
     const now = performance.now();
@@ -488,7 +499,7 @@ document.addEventListener("DOMContentLoaded", () => {
       nap: "😴 Упс… вздремнул на секунду. Всё под контролем, работаем без сна!",
       moonwalk: "🌙 Лунная походка на мягких бархатных лоферах!",
       juggle: "🤹 Жонглирую золотым гребнем — ловкость лап и никакого обмана!",
-      polish: "👞 Натираю лоферы до зеркального блеска — скоро встречать гостей!",
+      polish: "👞 Натираю свои бархатные туфли-лоферы до зеркального блеска!",
       patrol: "🚶 Прогуляюсь вдоль края экрана — не буду вам мешать!",
     };
     if (fromUserClick && speechEl && labels[name]) {
@@ -774,13 +785,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       } else if (sName === "polish") {
         if (p < 0.72) {
-          // Поднимает ногу, натирает лофер!
+          // Высоко поднимает ногу и натирает туфлю-лофер до блеска!
           const rub = Math.sin(t * 22);
-          tgt.legR = -32;
-          tgt.rootRot = -5;
-          tgt.headRot = -14;
-          tgt.armR = -8 + rub * 14;
-          if (p > 0.52 && fxShoeSpark) fxShoeSpark.hidden = false;
+          tgt.legR = -44;
+          tgt.rootRot = -8;
+          tgt.headRot = -18;
+          tgt.armR = -16 + rub * 18;
+          if (p > 0.45 && fxShoeSpark) fxShoeSpark.hidden = false;
         } else {
           if (fxShoeSpark) fxShoeSpark.hidden = true;
           tgt.glassesY = 7;
@@ -789,7 +800,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!scene.flags.bling) {
             scene.flags.bling = true;
             playChime();
-            showCue("Блеск! ✨", 1400);
+            showCue("Туфли блестят! ✨", 1400);
           }
         }
       } else if (sName === "happy" || sName === "salute") {
@@ -911,6 +922,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (open) {
       walkTarget = null;
       faceFlip = false;
+      if (window.innerWidth <= 680 && xPos > 60) xPos = 16;
       switchTab("elvis");
       if (!scene) startScene("happy", true);
     }
@@ -978,8 +990,22 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => {
       seasonMode = btn.getAttribute("data-season-btn") || "auto";
       try { localStorage.setItem(SEASON_KEY, seasonMode); } catch (_) {}
-      applySeasonLook();
-      burstParticles(6, ["✦", "💛"]);
+      const active = applySeasonLook();
+      startScene("happy", false);
+      const fx = {
+        winter: ["❄️", "🎄", "✨"],
+        spring: ["🌸", "🌹", "✨"],
+        summer: ["☀️", "🌺", "✨"],
+        classic: ["🎸", "⚡", "★"],
+      };
+      burstParticles(10, fx[active] || fx.classic);
+      const msgs = {
+        winter: "🎅 Зимний образ включён: бархатная шапочка Санты и снежинка на лацкане!",
+        spring: "🌹 Весенний образ: алая роза на лацкане и весеннее настроение!",
+        summer: "🌺 Летний образ: гавайский цветок и курортный блеск на очках-авиаторах!",
+        classic: "🎸 Классический рок-н-ролл: золотой значок короля на бархатном пиджаке!",
+      };
+      if (speechEl && msgs[active]) speechEl.textContent = msgs[active];
     });
   });
 
