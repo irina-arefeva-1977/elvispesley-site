@@ -44,8 +44,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const rigDryer = document.getElementById("rigPropDryer");
   const rigComb = document.getElementById("rigPropComb");
   const rigSantaHat = document.getElementById("rigSantaHat");
+  const rigLoveCrown = document.getElementById("rigLoveCrown");
+  const rigHalloweenHat = document.getElementById("rigHalloweenHat");
+  const rigHeadWink = document.getElementById("rigHeadWink");
+  const rigHeadSleep = document.getElementById("rigHeadSleep");
+  const rigHeadTongue = document.getElementById("rigHeadTongue");
   const rigLapelPin = document.getElementById("rigLapelPin");
   const rigSummerGlint = document.getElementById("rigSummerGlint");
+  const rewardCard = document.getElementById("elvisRewardCard");
+  const rewardCloseBtn = document.getElementById("elvisRewardCloseBtn");
+  const stickerUnlockedEl = document.getElementById("elvisStickerUnlocked");
 
   // Сценические оверлеи
   const fxSpotlight = document.getElementById("fxSpotlight");
@@ -59,6 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const REDUCED_MOTION = false;
   const MINIMIZED_KEY = "elvis_helper_minimized_v2";
   const SEASON_KEY = "elvis_season_mode";
+  const STICKER_KEY = "elvis_fluff_caught";
 
   // Статус работы салона по МСК
   if (salonStatusEl) {
@@ -68,9 +77,17 @@ document.addEventListener("DOMContentLoaded", () => {
       : "🌙 Откроемся в 10:00 • запись 24/7";
   }
 
-  // Сезонные образы (Пункт 1)
+  // Сезонные и праздничные образы (Пункт 4)
   const detectAutoSeason = () => {
-    const month = new Date(Date.now() + 3 * 3600 * 1000).getUTCMonth() + 1;
+    const msk = new Date(Date.now() + 3 * 3600 * 1000);
+    const month = msk.getUTCMonth() + 1;
+    const day = msk.getUTCDate();
+    if ((month === 2 && day >= 12 && day <= 15) || (month === 3 && day >= 5 && day <= 9)) {
+      return "holiday-love";
+    }
+    if ((month === 10 && day >= 28) || (month === 11 && day <= 2)) {
+      return "holiday-halloween";
+    }
     if (month === 12 || month === 1) return "winter";
     if (month >= 2 && month <= 5) return "spring";
     if (month >= 6 && month <= 8) return "summer";
@@ -87,12 +104,16 @@ document.addEventListener("DOMContentLoaded", () => {
     spring: `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 17 C7 13, 10 13, 11 16 C8 19, 6 19, 5 17 Z" fill="#46A84E"/><path d="M19 17 C17 13, 14 13, 13 16 C16 19, 18 19, 19 17 Z" fill="#46A84E"/><circle cx="12" cy="10" r="6.5" fill="#E32645" stroke="#8C0F26" stroke-width="1.2"/><path d="M9 10 C9 7.5, 14.5 7.5, 14.5 10 C14.5 12.2, 10.5 12.5, 10.5 10.2" fill="none" stroke="#FFC2CE" stroke-width="1.5" stroke-linecap="round"/></svg>`,
     summer: `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="6" r="4.2" fill="#FF5D8F"/><circle cx="17.7" cy="10.2" r="4.2" fill="#FF709D"/><circle cx="15.5" cy="16.8" r="4.2" fill="#FF5D8F"/><circle cx="8.5" cy="16.8" r="4.2" fill="#FF709D"/><circle cx="6.3" cy="10.2" r="4.2" fill="#FF5D8F"/><circle cx="12" cy="12" r="3.4" fill="#FFE066" stroke="#D98200" stroke-width="1"/></svg>`,
     classic: `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><polygon points="13,2 6,13 11.5,13 10,22 18,10.5 12.5,10.5" fill="#FFD95E" stroke="#9B6800" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+    "holiday-love": `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 21 C12 21, 3 14.2, 3 8.5 C3 5.4, 5.5 3.4, 8.2 3.8 C10 4.1, 11.3 5.2, 12 6.5 C12.7 5.2, 14 4.1, 15.8 3.8 C18.5 3.4, 21 5.4, 21 8.5 C21 14.2, 12 21, 12 21 Z" fill="#E82C54" stroke="#FFE082" stroke-width="1.3"/></svg>`,
+    "holiday-halloween": `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 4 C12 2.5, 13.5 2, 15 2.5" fill="none" stroke="#5CB85C" stroke-width="2" stroke-linecap="round"/><ellipse cx="12" cy="13.5" rx="8.5" ry="6.8" fill="#F28C28" stroke="#8C4200" stroke-width="1.2"/><polygon points="8.5,12 10.5,10.5 11,12.5" fill="#2A0E3C"/><polygon points="15.5,12 13.5,10.5 13,12.5" fill="#2A0E3C"/><path d="M8.5 16 Q12 18.2 15.5 16" fill="none" stroke="#2A0E3C" stroke-width="1.6" stroke-linecap="round"/></svg>`,
   };
 
   const applySeasonLook = () => {
     const active = seasonMode === "auto" ? detectAutoSeason() : seasonMode;
     helper.setAttribute("data-season", active);
     if (rigSantaHat) rigSantaHat.toggleAttribute("hidden", active !== "winter");
+    if (rigLoveCrown) rigLoveCrown.toggleAttribute("hidden", active !== "holiday-love");
+    if (rigHalloweenHat) rigHalloweenHat.toggleAttribute("hidden", active !== "holiday-halloween");
     if (rigSummerGlint) rigSummerGlint.toggleAttribute("hidden", active !== "summer");
     if (rigLapelPin) {
       rigLapelPin.innerHTML = SEASON_PINS[active] || SEASON_PINS.classic;
@@ -412,7 +433,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const durations = {
       blowdry: 6400,
-      fluffhunt: 7200,
+      fluffhunt: 9000,
       concert: 6400,
       nap: 6200,
       moonwalk: 4800,
@@ -469,13 +490,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
+  // Пункт 1: живая мимика (подмигивание, моргание, улыбка с язычком)
+  let currentExpr = "normal";
+  let isBlinking = false;
+  let blinkTimer = null;
+  let videoWatching = false;
+
+  const setExpression = (mode) => {
+    if (mode === currentExpr) return;
+    currentExpr = mode;
+    if (rigHeadWink) rigHeadWink.classList.toggle("is-shown", mode === "wink");
+    if (rigHeadSleep) rigHeadSleep.classList.toggle("is-shown", mode === "sleep");
+    if (rigHeadTongue) rigHeadTongue.classList.toggle("is-shown", mode === "tongue");
+  };
+
+  const scheduleBlink = () => {
+    clearTimeout(blinkTimer);
+    if (minimized) return;
+    blinkTimer = setTimeout(() => {
+      if (!minimized && !scene && !document.hidden) {
+        isBlinking = true;
+        setTimeout(() => {
+          isBlinking = false;
+        }, 150);
+      }
+      scheduleBlink();
+    }, 3600 + Math.random() * 2600);
+  };
+  scheduleBlink();
+
   const stopAllMotion = () => {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = null;
     clearTimeout(directorTimer);
     clearTimeout(miniSpeechTimer);
+    clearTimeout(blinkTimer);
     scene = null;
     walkTarget = null;
+    setExpression("normal");
     clearSceneFx();
   };
 
@@ -484,6 +536,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
     lastFrameTime = now;
     const t = now * 0.001;
+    let wantExpr = isBlinking ? "sleep" : "normal";
 
     // 1. Базовая поза «стоя на месте» с постоянным дыханием и вилянием хвоста
     let tgt = {
@@ -491,7 +544,7 @@ document.addEventListener("DOMContentLoaded", () => {
       rootRot: Math.sin(t * 1.1) * 1.2,
       rootSqX: 1,
       rootSqY: 1,
-      headRot: Math.sin(t * 1.6) * 2.5 + lookX * 9,
+      headRot: videoWatching ? Math.sin(t * 4.2) * 3.5 : Math.sin(t * 1.6) * 2.5 + lookX * 9,
       headY: Math.sin(t * 2.2 + 0.4) * 0.8 + lookY * 3,
       pompRot: Math.sin(t * 2.2 - 0.6) * 1.4,
       pompSqY: 1,
@@ -503,7 +556,7 @@ document.addEventListener("DOMContentLoaded", () => {
       armR: -Math.sin(t * 1.5) * 2.5,
       legL: 0,
       legR: 0,
-      tail: Math.sin(t * 5.2) * 11,
+      tail: videoWatching ? Math.sin(t * 4.6) * 8 : Math.sin(t * 5.2) * 11,
       guitarOp: 0,
       guitarRot: 0,
       dryerOp: 0,
@@ -605,7 +658,8 @@ document.addEventListener("DOMContentLoaded", () => {
             playChime();
           }
         } else {
-          // Гордый финал
+          // Гордый финал + подмигивание!
+          wantExpr = "wink";
           tgt.dryerOp = 0;
           tgt.combOp = 0;
           tgt.glassesY = 0;
@@ -614,11 +668,11 @@ document.addEventListener("DOMContentLoaded", () => {
           tgt.tail = Math.sin(t * 14) * 20;
         }
       } else if (sName === "fluffhunt") {
-        // Охота на летающий колтунчик!
-        if (fxFluff) {
+        // Охота на летающий кликабельный колтунчик!
+        if (fxFluff && p < 0.76) {
           fxFluff.hidden = false;
-          const fx = Math.sin(t * 3.8) * 34 - 55;
-          const fy = -58 + Math.cos(t * 5.2) * 14;
+          const fx = Math.sin(t * 3.4) * 34 - 52;
+          const fy = -58 + Math.cos(t * 4.6) * 14;
           fxFluff.style.transform = `translate3d(${fx.toFixed(1)}px, ${fy.toFixed(1)}px, 0) scale(${p > 0.72 ? Math.max(0, 1 - (p - 0.72) * 4) : 1})`;
         }
         tgt.glassesY = 7;
@@ -630,9 +684,10 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!scene.flags.woosh) {
             scene.flags.woosh = true;
             playWhoosh();
-            showCue("Пш-ш! 💨", 1400);
+            showCue("Поймай! 🧶", 1600);
           }
         } else if (p >= 0.76) {
+          wantExpr = "tongue";
           if (fxWind) fxWind.hidden = true;
           if (fxFluff) fxFluff.hidden = true;
           if (!scene.flags.pop) {
@@ -648,6 +703,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (fxSpotlight) fxSpotlight.hidden = false;
         tgt.guitarOp = 1;
         if (p < 0.82) {
+          wantExpr = "tongue";
           const rock = Math.sin(t * 9.5);
           tgt.rootRot = rock * 5;
           tgt.rootY = -Math.abs(rock) * 5;
@@ -665,6 +721,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         } else {
           // Финальный поклон короля!
+          wantExpr = "wink";
           const bow = Math.sin(((p - 0.82) / 0.18) * Math.PI);
           tgt.rootRot = -bow * 14;
           tgt.headRot = -bow * 12;
@@ -676,6 +733,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       } else if (sName === "nap") {
         if (p < 0.64) {
+          wantExpr = "sleep";
           if (fxZzz) fxZzz.hidden = false;
           // Клевание носом во сне
           const nod = Math.sin(p * Math.PI * 3.2);
@@ -687,6 +745,7 @@ document.addEventListener("DOMContentLoaded", () => {
           tgt.tail = Math.sin(t * 1.4) * 3;
           tgt.armL = 16;
         } else if (p < 0.78) {
+          wantExpr = "normal";
           if (fxZzz) fxZzz.hidden = true;
           if (!scene.flags.wake) {
             scene.flags.wake = true;
@@ -702,13 +761,15 @@ document.addEventListener("DOMContentLoaded", () => {
           tgt.armL = -24;
           tgt.armR = 14;
         } else {
-          // Быстро поправляет очки и делает важный вид
+          // Быстро поправляет очки и подмигивает
+          wantExpr = "wink";
           tgt.glassesY = 0;
           tgt.headRot = Math.sin((p - 0.78) * 28) * 10;
           tgt.armL = -12;
         }
       } else if (sName === "moonwalk") {
         if (p > 0.72) {
+          wantExpr = "wink";
           // Финальный пируэт и звёздная стойка
           faceFlip = false;
           tgt.rootY = -8 * Math.sin(((p - 0.72) / 0.28) * Math.PI);
@@ -734,6 +795,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tgt.earL = 12 * Math.sin(p * Math.PI);
         tgt.earR = -12 * Math.sin(p * Math.PI);
         if (p > 0.85) {
+          wantExpr = "tongue";
           if (fxFlyingComb) fxFlyingComb.hidden = true;
           tgt.rootY = 4;
           tgt.rootSqX = 1.06;
@@ -755,6 +817,7 @@ document.addEventListener("DOMContentLoaded", () => {
           tgt.armR = -16 + rub * 18;
           if (p > 0.45 && fxShoeSpark) fxShoeSpark.hidden = false;
         } else {
+          wantExpr = "wink";
           if (fxShoeSpark) fxShoeSpark.hidden = true;
           tgt.glassesY = 7;
           tgt.headRot = 4;
@@ -766,6 +829,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
       } else if (sName === "happy" || sName === "salute") {
+        wantExpr = "tongue";
         const hop = Math.abs(Math.sin(t * 10));
         tgt.rootY = -hop * 10;
         tgt.rootSqX = 1 - hop * 0.05;
@@ -783,6 +847,8 @@ document.addEventListener("DOMContentLoaded", () => {
         clearSceneFx();
       }
     }
+
+    setExpression(wantExpr);
 
     // 4. Плавная интерполяция всех костей (60 FPS без дёргания!)
     const k = Math.min(1, dt * 13);
@@ -842,6 +908,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (
         !minimized &&
         !scene &&
+        !videoWatching &&
         walkTarget === null &&
         panel.hidden &&
         !document.body.classList.contains("modal-open") &&
@@ -959,6 +1026,8 @@ document.addEventListener("DOMContentLoaded", () => {
         spring: ["🌸", "🌹", "✨"],
         summer: ["☀️", "🌺", "✨"],
         classic: ["🎸", "⚡", "★"],
+        "holiday-love": ["💐", "❤️", "✨"],
+        "holiday-halloween": ["🎃", "✨", "🦇"],
       };
       burstParticles(10, fx[active] || fx.classic);
       const msgs = {
@@ -966,8 +1035,96 @@ document.addEventListener("DOMContentLoaded", () => {
         spring: "🌹 Весенний образ: алая роза на лацкане и весеннее настроение!",
         summer: "🌺 Летний образ: гавайский цветок и курортный блеск на очках-авиаторах!",
         classic: "🎸 Классический рок-н-ролл: золотой значок короля на бархатном пиджаке!",
+        "holiday-love": "💐 Праздничный образ (14 Фев / 8 Марта): золотая корона с рубиновым сердцем!",
+        "holiday-halloween": "🎃 Хэллоуин-образ: фиолетовая шляпка, тыковка и праздничный блеск!",
       };
       if (speechEl && msgs[active]) speechEl.textContent = msgs[active];
+    });
+  });
+
+  // Пункт 2: интерактивный кликабельный колтун -> подарок стикерпак Telegram
+  try {
+    if (localStorage.getItem(STICKER_KEY) === "1" && stickerUnlockedEl) {
+      stickerUnlockedEl.hidden = false;
+    }
+  } catch (_) {}
+
+  if (fxFluff) {
+    fxFluff.addEventListener("click", (e) => {
+      e.stopPropagation();
+      fxFluff.hidden = true;
+      if (fxWind) fxWind.hidden = true;
+      scene = null;
+      clearSceneFx();
+      try { localStorage.setItem(STICKER_KEY, "1"); } catch (_) {}
+      if (stickerUnlockedEl) stickerUnlockedEl.hidden = false;
+      if (rewardCard) rewardCard.hidden = false;
+      burstParticles(16, ["🏆", "🎁", "✦", "🐾", "💛"]);
+      playChime();
+      setTimeout(() => { playGuitarChord(); }, 380);
+      startScene("salute", false);
+      if (speechEl) speechEl.textContent = "🏆 Колтун пойман! Награда открыта — забирайте наш стикерпак Элвиса для Telegram!";
+    });
+  }
+
+  if (rewardCloseBtn && rewardCard) {
+    rewardCloseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      rewardCard.hidden = true;
+    });
+  }
+
+  // Пункт 3: синхронизация с видео на сайте и деликатные контекстные реакции
+  const allVideos = Array.from(document.querySelectorAll("video"));
+  const syncVideosState = () => {
+    const playingAudible = allVideos.some((v) => !v.paused && !v.ended && !v.muted);
+    videoWatching = playingAudible;
+    if (playingAudible) {
+      stopCurrentAudio();
+      if (scene && panel.hidden) {
+        scene = null;
+        clearSceneFx();
+      }
+    }
+  };
+  allVideos.forEach((v) => {
+    v.addEventListener("play", syncVideosState);
+    v.addEventListener("pause", syncVideosState);
+    v.addEventListener("volumechange", syncVideosState);
+    v.addEventListener("ended", () => {
+      syncVideosState();
+      if (!minimized && !document.hidden) burstParticles(5, ["👏", "✦", "💛"]);
+    });
+  });
+
+  const shownCues = new Set();
+  const triggerContextCue = (key, text, glyphs) => {
+    if (shownCues.has(key) || minimized || !panel.hidden || scene || videoWatching) return;
+    if (document.body.classList.contains("modal-open") || document.body.classList.contains("nav-open")) return;
+    shownCues.add(key);
+    showCue(text, 3500);
+    if (glyphs) burstParticles(5, glyphs);
+  };
+
+  const contactsEl = document.getElementById("contacts");
+  if (contactsEl && "IntersectionObserver" in window) {
+    const co = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting)) {
+        triggerContextCue("contacts", "Парковка во дворе — позвоните за минуту 🚗", ["🚗", "🐾"]);
+        co.disconnect();
+      }
+    }, { threshold: 0.25 });
+    co.observe(contactsEl);
+  }
+
+  document.querySelectorAll("#services .tab-btn[data-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.getAttribute("data-tab");
+      if (tab === "tab-cats") {
+        triggerContextCue("cats", "Для котиков — строго без наркоза и седации 💛", ["🐱", "💛"]);
+      } else {
+        triggerContextCue("promo", "Новым гостям −500 ₽ на первый комплекс 🎁", ["🎁", "✦"]);
+      }
     });
   });
 
@@ -1089,9 +1246,10 @@ document.addEventListener("DOMContentLoaded", () => {
       setMinimized(true);
     } else {
       setMinimized(false);
+      scheduleBlink();
       // Через 3.5 сек на первом экране Элвис сам разыграет первый короткий приветственный жест!
       setTimeout(() => {
-        if (!minimized && !scene && panel.hidden && !document.body.classList.contains("modal-open")) {
+        if (!minimized && !scene && !videoWatching && panel.hidden && !document.body.classList.contains("modal-open")) {
           startScene("blowdry", false);
         }
       }, 3800);

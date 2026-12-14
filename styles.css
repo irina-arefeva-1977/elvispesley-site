@@ -3053,7 +3053,11 @@ body.nav-open .elvis-helper {
 .elvis-fx[hidden],
 .rig-santa-hat[hidden],
 .rig-lapel-pin[hidden],
-.rig-summer-glint[hidden] {
+.rig-summer-glint[hidden],
+.rig-love-crown[hidden],
+.rig-halloween-hat[hidden],
+.elvis-reward-card[hidden],
+.elvis-sticker-unlocked[hidden] {
   display: none !important;
 }
 
@@ -3144,6 +3148,16 @@ body.nav-open .elvis-helper {
 .elvis-helper[data-season="summer"] .elvis-helper__shadow {
   background: radial-gradient(ellipse at center, rgba(255, 215, 102, 0.52) 0%, rgba(255, 130, 80, 0.2) 52%, transparent 76%);
   box-shadow: 0 2px 14px rgba(255, 215, 102, 0.34);
+}
+
+.elvis-helper[data-season="holiday-love"] .elvis-helper__shadow {
+  background: radial-gradient(ellipse at center, rgba(255, 110, 150, 0.5) 0%, rgba(246, 216, 123, 0.24) 52%, transparent 76%);
+  box-shadow: 0 2px 14px rgba(255, 110, 150, 0.34);
+}
+
+.elvis-helper[data-season="holiday-halloween"] .elvis-helper__shadow {
+  background: radial-gradient(ellipse at center, rgba(255, 152, 48, 0.5) 0%, rgba(164, 96, 232, 0.26) 52%, transparent 76%);
+  box-shadow: 0 2px 14px rgba(255, 152, 48, 0.34);
 }
 
 .elvis-helper__stage {
@@ -3298,6 +3312,16 @@ body.nav-open .elvis-helper {
   transform-origin: 20.7px 65.5px;
 }
 
+.rig-head--expr {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.08s ease;
+}
+
+.rig-head--expr.is-shown {
+  opacity: 1;
+}
+
 .rig-pompadour {
   z-index: 3;
   left: 48.8px;
@@ -3316,10 +3340,30 @@ body.nav-open .elvis-helper {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
 }
 
-.rig-santa-hat svg {
+.rig-santa-hat svg,
+.rig-love-crown svg,
+.rig-halloween-hat svg {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.rig-love-crown {
+  z-index: 4;
+  left: 50px;
+  top: -12px;
+  width: 56px;
+  height: 34px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+
+.rig-halloween-hat {
+  z-index: 4;
+  left: 44px;
+  top: -22px;
+  width: 68px;
+  height: 48px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
 }
 
 .rig-glasses {
@@ -3416,9 +3460,83 @@ body.nav-open .elvis-helper {
 
 .elvis-fx--fluff {
   left: 50%;
-  bottom: 10px;
-  z-index: 12;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+  bottom: 24px;
+  margin-left: -24px;
+  z-index: 16;
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 4px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  filter: drop-shadow(0 0 10px rgba(246, 216, 123, 0.85));
+  transition: transform 0.14s ease;
+}
+
+.elvis-fx--fluff:hover {
+  filter: drop-shadow(0 0 14px rgba(255, 232, 130, 1));
+}
+
+.elvis-fluff-hint {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #F4D271, #C9972E);
+  color: #1A0A2E;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+.elvis-reward-card {
+  position: absolute;
+  right: 0;
+  bottom: 174px;
+  width: 244px;
+  padding: 13px 13px 12px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(36, 14, 66, 0.98), rgba(16, 6, 30, 0.99));
+  border: 1.5px solid #F2CD6B;
+  box-shadow: 0 18px 40px rgba(6, 2, 14, 0.8), 0 0 22px rgba(212, 175, 55, 0.35);
+  color: #F9F2E6;
+  pointer-events: auto;
+  z-index: 20;
+  animation: elvisMiniPop 0.28s ease-out;
+}
+
+.elvis-reward-card__close {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  color: #F4E8CD;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.elvis-reward-card__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #F6D87B;
+  padding-right: 22px;
+  margin-bottom: 4px;
+}
+
+.elvis-reward-card__text {
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: rgba(249, 242, 230, 0.88);
+  margin-bottom: 9px;
 }
 
 .elvis-fx--wind {
@@ -3740,13 +3858,37 @@ body.nav-open .elvis-helper {
   margin-bottom: 10px;
 }
 
-/* Сезонные образы */
+/* Сезонные и праздничные образы */
 .elvis-season-row {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
   gap: 4px;
+  margin-bottom: 6px;
+}
+
+.elvis-season-row--holidays {
   margin-bottom: 10px;
+}
+
+.elvis-sticker-unlocked {
+  display: block;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(242, 205, 107, 0.48);
+  color: #FFEBA6;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.elvis-sticker-unlocked:hover {
+  background: rgba(212, 175, 55, 0.24);
+  border-color: #F6D87B;
 }
 
 .elvis-season-label {
@@ -4038,6 +4180,12 @@ body.nav-open .elvis-helper {
     max-height: calc(100dvh - 228px);
     width: calc(100vw - 24px);
     padding: 12px;
+  }
+
+  .elvis-reward-card {
+    right: 0;
+    bottom: 138px;
+    width: min(256px, calc(100vw - 24px));
   }
 
   .elvis-season-row {

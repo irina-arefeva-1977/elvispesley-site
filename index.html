@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 
   <script type="application/ld+json">
   {
@@ -1739,7 +1739,10 @@
                   <div class="rig-head-group" id="rigHeadGroup">
                     <img class="rig-part rig-ear-l" id="rigEarL" src="img/elvis-rig/ear-l.webp" alt="" width="37" height="52" draggable="false">
                     <img class="rig-part rig-ear-r" id="rigEarR" src="img/elvis-rig/ear-r.webp" alt="" width="25" height="49" draggable="false">
-                    <img class="rig-part rig-head" src="img/elvis-rig/head.webp" alt="Элвис Пёсли" width="52" height="76" draggable="false">
+                    <img class="rig-part rig-head" id="rigHead" src="img/elvis-rig/head.webp" alt="Элвис Пёсли" width="52" height="76" draggable="false">
+                    <img class="rig-part rig-head rig-head--expr" id="rigHeadWink" src="img/elvis-rig/head-wink.webp" alt="" width="52" height="76" draggable="false">
+                    <img class="rig-part rig-head rig-head--expr" id="rigHeadSleep" src="img/elvis-rig/head-sleep.webp" alt="" width="52" height="76" draggable="false">
+                    <img class="rig-part rig-head rig-head--expr" id="rigHeadTongue" src="img/elvis-rig/head-tongue.webp" alt="" width="52" height="76" draggable="false">
                     <img class="rig-part rig-pompadour" id="rigPompadour" src="img/elvis-rig/pompadour.webp" alt="" width="59" height="33" draggable="false">
                     <div class="rig-part rig-santa-hat" id="rigSantaHat" hidden aria-hidden="true">
                       <svg viewBox="0 0 64 42" width="64" height="42">
@@ -1747,6 +1750,21 @@
                         <path d="M16 25 C22 12, 37 8, 48 15" fill="none" stroke="#F04D5B" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
                         <rect x="8" y="26" width="38" height="10" rx="5" fill="#FFF9F2" stroke="#E8DFD3" stroke-width="1"/>
                         <circle cx="53" cy="18" r="6" fill="#FFF9F2" stroke="#E8DFD3" stroke-width="1"/>
+                      </svg>
+                    </div>
+                    <div class="rig-part rig-love-crown" id="rigLoveCrown" hidden aria-hidden="true">
+                      <svg viewBox="0 0 60 36" width="60" height="36">
+                        <path d="M8 29 L12 11 L22 20 L30 6 L38 20 L48 11 L52 29 Z" fill="#F2C85B" stroke="#8C6200" stroke-width="1.5" stroke-linejoin="round"/>
+                        <rect x="8" y="27" width="44" height="6" rx="3" fill="#FFE694" stroke="#8C6200" stroke-width="1.2"/>
+                        <path d="M30 25 C30 25, 24 20.5, 24 17 C24 15, 25.8 13.8, 27.5 14.5 C28.6 15, 29.5 16, 30 16.8 C30.5 16, 31.4 15, 32.5 14.5 C34.2 13.8, 36 15, 36 17 C36 20.5, 30 25, 30 25 Z" fill="#E32645" stroke="#850E22" stroke-width="0.9"/>
+                      </svg>
+                    </div>
+                    <div class="rig-part rig-halloween-hat" id="rigHalloweenHat" hidden aria-hidden="true">
+                      <svg viewBox="0 0 68 48" width="68" height="48">
+                        <ellipse cx="34" cy="40" rx="30" ry="6" fill="#2A1246" stroke="#F0C65B" stroke-width="1.4"/>
+                        <path d="M16 38 L29 6 C31 3, 35 3, 37 6 L51 38 Z" fill="#3B1963" stroke="#18082B" stroke-width="1.2"/>
+                        <path d="M19 31 L48 31 L50 37 L17 37 Z" fill="#F28C28"/>
+                        <rect x="29" y="30" width="9" height="8" rx="1.5" fill="none" stroke="#FFE27A" stroke-width="1.8"/>
                       </svg>
                     </div>
                     <img class="rig-part rig-glasses" id="rigGlasses" src="img/elvis-rig/glasses.webp" alt="" width="46" height="21" draggable="false">
@@ -1759,15 +1777,6 @@
             </div>
 
             <!-- Сценические оверлеи пантомим -->
-            <div class="elvis-fx elvis-fx--fluff" id="fxFluff" hidden aria-hidden="true">
-              <svg viewBox="0 0 46 46" width="32" height="32">
-                <path d="M23 4 C27 8, 34 6, 36 11 C42 12, 42 19, 39 24 C44 29, 39 36, 33 36 C30 42, 23 42, 19 38 C13 42, 8 36, 9 30 C4 26, 6 19, 10 16 C8 10, 14 5, 19 8 Z" fill="#F5E1BE" stroke="#C99A5B" stroke-width="1.4"/>
-                <circle cx="18" cy="21" r="2.2" fill="#2A173B"/>
-                <circle cx="28" cy="21" r="2.2" fill="#2A173B"/>
-                <ellipse cx="23" cy="27" rx="2.8" ry="2" fill="#2A173B"/>
-              </svg>
-            </div>
-
             <div class="elvis-fx elvis-fx--wind" id="fxWind" hidden aria-hidden="true">
               <svg viewBox="0 0 64 40" width="46" height="28">
                 <path d="M4 12 C18 8, 32 10, 46 6 C52 4, 56 8, 52 12" fill="none" stroke="#F8D878" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
@@ -1792,11 +1801,35 @@
 
         <button
           type="button"
+          class="elvis-fx elvis-fx--fluff"
+          id="fxFluff"
+          hidden
+          aria-label="Поймать сбежавший колтун и получить стикеры"
+          title="Нажми на колтун — получи подарок!"
+        >
+          <svg viewBox="0 0 46 46" width="38" height="38" aria-hidden="true">
+            <path d="M23 4 C27 8, 34 6, 36 11 C42 12, 42 19, 39 24 C44 29, 39 36, 33 36 C30 42, 23 42, 19 38 C13 42, 8 36, 9 30 C4 26, 6 19, 10 16 C8 10, 14 5, 19 8 Z" fill="#F5E1BE" stroke="#C99A5B" stroke-width="1.6"/>
+            <circle cx="18" cy="21" r="2.3" fill="#2A173B"/>
+            <circle cx="28" cy="21" r="2.3" fill="#2A173B"/>
+            <ellipse cx="23" cy="27" rx="2.8" ry="2" fill="#2A173B"/>
+          </svg>
+          <span class="elvis-fluff-hint">Поймай!</span>
+        </button>
+
+        <button
+          type="button"
           class="elvis-helper__hide"
           id="elvisHideBtn"
           aria-label="Скрыть Элвиса с экрана"
           title="Свернуть Элвиса в кнопку в углу"
         >×</button>
+      </div>
+
+      <div class="elvis-reward-card" id="elvisRewardCard" hidden role="status">
+        <button type="button" class="elvis-reward-card__close" id="elvisRewardCloseBtn" aria-label="Закрыть награду">×</button>
+        <div class="elvis-reward-card__title">🏆 Колтун пойман!</div>
+        <div class="elvis-reward-card__text">Дарю наш фирменный стикерпак Элвиса для Telegram 🐾</div>
+        <a href="https://t.me/addstickers/elvispesley" target="_blank" rel="noopener" class="elvis-btn elvis-btn--gold elvis-btn--full">🎁 Забрать стикерпак →</a>
       </div>
     </div>
 
@@ -1833,6 +1866,11 @@
           <button type="button" class="elvis-season-btn" data-season-btn="classic">🎸 Рок</button>
         </div>
 
+        <div class="elvis-season-row elvis-season-row--holidays" aria-label="Праздничные образы">
+          <button type="button" class="elvis-season-btn" data-season-btn="holiday-love">💐 8 Марта / 14 Фев</button>
+          <button type="button" class="elvis-season-btn" data-season-btn="holiday-halloween">🎃 Хэллоуин</button>
+        </div>
+
         <div class="elvis-scenes-grid">
           <button type="button" class="elvis-scene-btn elvis-scene-btn--pet" data-elvis-scene="pet">
             <span>🐾 Погладить</span>
@@ -1854,6 +1892,10 @@
           <a href="tel:+79623445402" class="elvis-btn">📞 Позвонить</a>
           <a href="https://t.me/elvispesley_bot?start=promos" target="_blank" rel="noopener" class="elvis-btn">🤖 Telegram-бот</a>
         </div>
+
+        <a href="https://t.me/addstickers/elvispesley" target="_blank" rel="noopener" class="elvis-sticker-unlocked" id="elvisStickerUnlocked" hidden>
+          🏆 Награда открыта: забрать стикерпак Элвиса →
+        </a>
       </div>
 
       <!-- Вкладка 2: Мини-калькулятор цен -->
@@ -1925,6 +1967,6 @@
   </div>
 
   <script src="script.js?v=6"></script>
-  <script src="elvis-theatre.js?v=3"></script>
+  <script src="elvis-theatre.js?v=4"></script>
 </body>
 </html>
