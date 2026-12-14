@@ -249,9 +249,9 @@ document.addEventListener("DOMContentLoaded", () => {
       label: "Кошки и мейн-куны (без седации)",
       bookingReason: "Груминг для кошки / мейн-куна",
       fixed: [
-        ["Короткошёрстные (вычес / Cat Star / VIP)", "2 500 – 4 000 ₽"],
-        ["Длинношёрстные (вычес / Cat Star / VIP)", "3 000 – 4 500 ₽"],
-        ["Мейн-куны (вычес / Cat Star / VIP)", "3 000 – 5 500 ₽"],
+        ["Короткошёрстные (вычес / Cat Star (Artero) / Cat-n-Roll (True Iconic))", "2 500 – 4 000 ₽"],
+        ["Длинношёрстные (вычес / Cat Star (Artero) / Cat-n-Roll (True Iconic))", "3 000 – 4 500 ₽"],
+        ["Мейн-куны (вычес / Cat Star (Artero) / Cat-n-Roll (True Iconic))", "3 000 – 5 500 ₽"],
       ],
     },
     puppy: {
@@ -982,14 +982,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = ELVIS_PRICES[calcCat] || ELVIS_PRICES.cut;
     if (calcWeightsWrap) calcWeightsWrap.hidden = Boolean(data.fixed);
     if (!calcResultEl) return;
+    const cosmeticNote = calcCat !== "puppy"
+      ? `<div class="elvis-calc__cosmetic" style="margin-top:6px;font-size:10.5px;color:rgba(247,239,227,0.78);">🧴 Используемая косметика: Super Star / Cat Star — Artero, Dog-n-Roll / Cat-n-Roll — True Iconic</div>`
+      : "";
     if (data.fixed) {
       calcResultEl.innerHTML =
         data.fixed.map(([n, v]) => `<div class="elvis-calc__row"><span>${n}</span><strong>${v}</strong></div>`).join("") +
+        cosmeticNote +
         `<div class="elvis-calc__promo">🎁 −500 ₽ новым гостям на полный комплекс с мытьём</div>`;
     } else {
       const vals = data.rows[calcWeight] || data.rows.XS;
       calcResultEl.innerHTML =
         data.names.map((n, i) => `<div class="elvis-calc__row"><span>${n}</span><strong>${vals[i]}</strong></div>`).join("") +
+        cosmeticNote +
         `<div class="elvis-calc__promo">🎁 −500 ₽ новым гостям (на комплекс с мытьём)</div>`;
     }
   };
