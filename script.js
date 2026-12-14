@@ -329,6 +329,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!burger || !nav) return;
     nav.classList.toggle("is-open", open);
     burger.classList.toggle("is-open", open);
+    document.body.classList.toggle("nav-open", open);
     burger.textContent = open ? "✕" : "☰";
     burger.setAttribute("aria-expanded", open ? "true" : "false");
     burger.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
@@ -778,5 +779,398 @@ document.addEventListener("DOMContentLoaded", () => {
     liveEl.innerHTML = isOpen
       ? `• <span class="live-dot" aria-hidden="true"></span> Открыто до 21:00`
       : `• <span class="live-dot live-dot--closed" aria-hidden="true"></span> Откроемся в 10:00`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 13. Анимированный 3D-помощник «Элвис-консьерж» и мини-калькулятор
+  // ---------------------------------------------------------------------------
+  const elvisHelper = document.getElementById("elvisHelper");
+  const elvisTrigger = document.getElementById("elvisTrigger");
+  const elvisStage = document.getElementById("elvisStage");
+  const elvisPanel = document.getElementById("elvisPanel");
+  const elvisCloseBtn = document.getElementById("elvisCloseBtn");
+  const elvisHideBtn = document.getElementById("elvisHideBtn");
+  const elvisMiniBtn = document.getElementById("elvisMiniBtn");
+  const elvisAvatarWrap = document.getElementById("elvisAvatarWrap");
+  const elvisTeaser = document.getElementById("elvisTeaser");
+  const elvisSpeech = document.getElementById("elvisSpeech");
+  const elvisParticles = document.getElementById("elvisParticles");
+  const elvisSalonStatus = document.getElementById("elvisSalonStatus");
+  const elvisMenuView = document.getElementById("elvisMenuView");
+  const elvisCalcView = document.getElementById("elvisCalcView");
+  const elvisPetBtn = document.getElementById("elvisPetBtn");
+  const elvisPetCount = document.getElementById("elvisPetCount");
+  const elvisOpenCalcBtn = document.getElementById("elvisOpenCalcBtn");
+  const elvisPromoBtn = document.getElementById("elvisPromoBtn");
+  const elvisRouteBtn = document.getElementById("elvisRouteBtn");
+  const elvisCalcBackBtn = document.getElementById("elvisCalcBackBtn");
+  const elvisCalcBookBtn = document.getElementById("elvisCalcBookBtn");
+  const elvisCalcWeightsWrap = document.getElementById("elvisCalcWeightsWrap");
+  const elvisCalcResult = document.getElementById("elvisCalcResult");
+
+  if (elvisHelper && elvisTrigger && elvisPanel) {
+    const ELVIS_MINIMIZED_KEY = "elvis_helper_minimized";
+    const ELVIS_TEASER_KEY = "elvis_teaser_seen";
+
+    if (elvisSalonStatus) {
+      const mskHour = new Date(Date.now() + 3 * 3600 * 1000).getUTCHours();
+      elvisSalonStatus.textContent = mskHour >= 10 && mskHour < 21
+        ? "🟢 Салон открыт до 21:00"
+        : "🌙 Откроемся в 10:00 • запись 24/7";
+    }
+
+    const SECTION_GREETINGS = {
+      "#promos": "Смотрите акции! Новым гостям дарим −500 ₽ на первый полный комплекс с мытьём.",
+      "#services": "Не знаете вес? Нажмите «Рассчитать цену» — подскажу стоимость и время за 10 секунд!",
+      "#gallery": "Все стрижки на фото — реальная работа Ирины и Насти, строго без наркоза и седации!",
+      "#videos": "Включите звук на видео 🔊 — у нас в салоне настоящий рок-н-ролл и спокойная атмосфера!",
+      "#masters": "Ирина (опыт в ветклинике) и Настя (7 МК) найдут подход даже к самому тревожному пушистику.",
+      "#contacts": "Мы в 4 минутах от м. Василеостровская! Позвоните у арки д. 46 — откроем ворота на парковку.",
+    };
+
+    const PET_QUOTES = [
+      "А-у-уф! Благодарю, это лучше любого массажа ушек! 🎸",
+      "Совет дня: чешите корги и шпица гребнем с крутящимися зубьями — шерсть будет как шёлк!",
+      "Рок-н-ролл спасёт мир, а экспресс-линька спасёт ваш диван от шерсти! 🐾",
+      "Секрет блестящей шубки — маска True Iconic и бережная сушка без перегрева.",
+      "Никакого стресса и наркоза — только вкусняшки, ласка и золотые руки мастеров! 💛",
+      "Не забывайте про когти раз в 3–4 недели — походка станет лёгкой и здоровой.",
+      "Ждём вас во дворе на Среднем, 46 — ворота на бесплатную парковку откроем по звонку!",
+      "После ухода обязательно сделаем звёздное фото в нашей королевской фотозоне! 📸",
+    ];
+
+    const ELVIS_PRICES = {
+      cut: {
+        label: "Стригущиеся породы",
+        bookingReason: "Комплекс Super Star (Artero)",
+        rows: {
+          XS: ["2 200 ₽ (50 мин)", "3 000 ₽ (2 ч)", "2 700 ₽ (1 ч 5 м)", "3 700 ₽ (2 ч)"],
+          S: ["2 500 ₽ (1 ч)", "3 500 ₽ (2 ч)", "3 000 ₽ (1 ч 5 м)", "4 500 ₽ (2 ч)"],
+          M: ["2 800 ₽ (1 ч 45 м)", "4 000 ₽ (2 ч 30 м)", "3 500 ₽ (1 ч 45 м)", "5 000 ₽ (2 ч 45 м)"],
+          L: ["3 500 ₽ (2 ч 30 м)", "4 700 ₽ (4 ч)", "4 500 ₽ (2 ч 45 м)", "5 500 ₽ (4 ч 15 м)"],
+          XL: ["4 000 ₽ (3 ч)", "5 500 ₽ (5 ч)", "5 000 ₽ (3 ч 15 м)", "6 500 ₽ (4 ч 30 м)"],
+          XXL: ["5 000 ₽ (3 ч)", "6 500 ₽ (4 ч)", "6 000 ₽ (2 ч 30 м)", "8 000 ₽ (4 ч)"],
+        },
+        names: ["Super Star без стрижки", "Super Star со стрижкой", "Dog-n-Roll без стрижки", "Dog-n-Roll со стрижкой"],
+      },
+      long: {
+        label: "Длинношёрстные (линька)",
+        bookingReason: "Экспресс-линька",
+        rows: {
+          XS: ["1 000 ₽ (1 ч)", "2 000 ₽ (1 ч)", "1 500 ₽ (1 ч 15 м)", "3 000 ₽ (1 ч 15 м)"],
+          S: ["1 250 ₽ (1 ч)", "2 500 ₽ (1 ч 30 м)", "1 750 ₽ (1 ч 15 м)", "3 500 ₽ (1 ч 45 м)"],
+          M: ["1 500 ₽ (1 ч)", "3 000 ₽ (2 ч)", "2 250 ₽ (1 ч 15 м)", "4 500 ₽ (2 ч 15 м)"],
+          L: ["2 500 ₽ (1 ч 30 м)", "5 000 ₽ (3 ч 30 м)", "3 000 ₽ (1 ч 45 м)", "6 000 ₽ (3 ч 45 м)"],
+          XL: ["3 500 ₽ (1 ч 30 м)", "6 000 ₽ (4 ч 30 м)", "4 000 ₽ (1 ч 45 м)", "7 000 ₽ (4 ч 45 м)"],
+          XXL: ["4 500 ₽ (1 ч 45 м)", "7 000 ₽ (3 ч)", "4 700 ₽ (1 ч 30 м)", "8 000 ₽ (3 ч)"],
+        },
+        names: ["Super Star: вычес", "Super Star: линька с мытьём", "Dog-n-Roll: вычес", "Dog-n-Roll: линька + SPA"],
+      },
+      short: {
+        label: "Короткошёрстные (линька)",
+        bookingReason: "Экспресс-линька",
+        rows: {
+          XS: ["800 ₽ (30 мин)", "1 500 ₽ (1 ч)", "1 000 ₽ (45 мин)", "2 000 ₽ (1 ч 15 м)"],
+          S: ["1 200 ₽ (40 мин)", "2 000 ₽ (1 ч 15 м)", "1 500 ₽ (50 мин)", "2 500 ₽ (1 ч 30 м)"],
+          M: ["1 500 ₽ (50 мин)", "2 500 ₽ (1 ч 40 м)", "2 000 ₽ (1 ч)", "3 000 ₽ (1 ч 50 м)"],
+          L: ["2 000 ₽ (1 ч)", "3 500 ₽ (2 ч)", "2 500 ₽ (1 ч 10 м)", "4 000 ₽ (2 ч 15 м)"],
+          XL: ["2 500 ₽ (1 ч 10 м)", "4 000 ₽ (2 ч 20 м)", "3 000 ₽ (1 ч 20 м)", "4 500 ₽ (2 ч 35 м)"],
+          XXL: ["3 000 ₽ (1 ч 20 м)", "4 500 ₽ (2 ч 40 м)", "3 500 ₽ (1 ч 35 м)", "5 000 ₽ (3 ч)"],
+        },
+        names: ["Super Star: вычес", "Super Star: линька с мытьём", "Dog-n-Roll: вычес", "Dog-n-Roll: линька + SPA"],
+      },
+      trim: {
+        label: "Триммингуемые породы",
+        bookingReason: "Комплекс Super Star (Artero)",
+        rows: {
+          XS: ["2 000 ₽ (50 мин)", "3 000 ₽ (1 ч 30 м)", "2 200 ₽ (1 ч 5 м)", "4 000 ₽ (1 ч 45 м)"],
+          S: ["2 200 ₽ (1 ч)", "4 000 ₽ (2 ч)", "3 000 ₽ (1 ч 15 м)", "5 000 ₽ (2 ч 15 м)"],
+          M: ["2 800 ₽ (1 ч 45 м)", "5 000 ₽ (3 ч)", "4 000 ₽ (1 ч 45 м)", "6 000 ₽ (3 ч 15 м)"],
+          L: ["3 500 ₽ (2 ч 30 м)", "6 000 ₽ (4 ч)", "5 000 ₽ (2 ч 45 м)", "7 000 ₽ (4 ч 15 м)"],
+          XL: ["4 000 ₽ (3 ч)", "7 000 ₽ (5 ч)", "5 500 ₽ (3 ч 15 м)", "8 000 ₽ (5 ч 15 м)"],
+          XXL: ["4 500 ₽ (3 ч)", "8 000 ₽ (5 ч 30 м)", "6 000 ₽ (2 ч 30 м)", "8 500 ₽ (6 ч)"],
+        },
+        names: ["Super Star без тримминга", "Super Star с триммингом", "Dog-n-Roll без тримминга", "Dog-n-Roll с триммингом"],
+      },
+      cats: {
+        label: "Кошки и мейн-куны (без седации)",
+        bookingReason: "Груминг для кошки / мейн-куна",
+        fixed: [
+          ["Короткошёрстные (вычес / Cat Star / VIP)", "2 500 – 4 000 ₽"],
+          ["Длинношёрстные (вычес / Cat Star / VIP)", "3 000 – 4 500 ₽"],
+          ["Мейн-куны (вычес / Cat Star / VIP)", "3 000 – 5 500 ₽"],
+        ],
+      },
+      puppy: {
+        label: "Щенки и котята до 6 мес.",
+        bookingReason: "Комплекс New Star для щенка / котёнка (2 500 ₽)",
+        fixed: [
+          ["Комплекс «New Star» (знакомство, мытьё, сушка, гигиена)", "2 500 ₽ (1 ч 30 м)"],
+        ],
+      },
+    };
+
+    let happyTimer = null;
+    let petClicks = 0;
+    let lastQuoteIdx = -1;
+    let calcCat = "cut";
+    let calcWeight = "XS";
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const spawnParticles = (count = 7) => {
+      if (!elvisParticles || reducedMotion) return;
+      const glyphs = ["♪", "♫", "✦", "💛", "🐾"];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "elvis-particle";
+        el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+        el.style.left = `${20 + Math.random() * 60}%`;
+        el.style.top = `${15 + Math.random() * 40}%`;
+        el.style.setProperty("--tx", `${Math.round((Math.random() - 0.5) * 76)}px`);
+        el.style.setProperty("--ty", `${Math.round(-36 - Math.random() * 54)}px`);
+        el.style.setProperty("--rot", `${Math.round((Math.random() - 0.5) * 52)}deg`);
+        el.style.animationDelay = `${i * 45}ms`;
+        elvisParticles.appendChild(el);
+        setTimeout(() => el.remove(), 1300);
+      }
+    };
+
+    const makeElvisHappy = (ms = 2200, particles = 7) => {
+      elvisHelper.classList.remove("is-happy");
+      void elvisHelper.offsetWidth;
+      elvisHelper.classList.add("is-happy");
+      spawnParticles(particles);
+      clearTimeout(happyTimer);
+      happyTimer = setTimeout(() => {
+        elvisHelper.classList.remove("is-happy");
+      }, ms);
+    };
+
+    const getContextGreeting = () => {
+      const pos = window.scrollY + window.innerHeight * 0.45;
+      for (let i = navSections.length - 1; i >= 0; i--) {
+        if (navSections[i].el.offsetTop <= pos) {
+          const href = navSections[i].a.getAttribute("href");
+          if (SECTION_GREETINGS[href]) return SECTION_GREETINGS[href];
+        }
+      }
+      return "Привет! Я Элвис 🎸 Помогу рассчитать цену по весу, найти парковку или забрать −500 ₽.";
+    };
+
+    const switchElvisView = (view) => {
+      if (!elvisMenuView || !elvisCalcView) return;
+      const showCalc = view === "calc";
+      elvisMenuView.hidden = showCalc;
+      elvisCalcView.hidden = !showCalc;
+      if (elvisSpeech) {
+        elvisSpeech.textContent = showCalc
+          ? "Выберите породу/тип шерсти и примерный вес — цены точно как в прайсе салона:"
+          : getContextGreeting();
+      }
+    };
+
+    const setElvisOpen = (open) => {
+      elvisPanel.hidden = !open;
+      elvisTrigger.setAttribute("aria-expanded", open ? "true" : "false");
+      if (elvisTeaser) elvisTeaser.hidden = true;
+      if (open) {
+        switchElvisView("menu");
+        makeElvisHappy(1400, 4);
+      }
+    };
+
+    const setElvisMinimized = (min) => {
+      if (min) setElvisOpen(false);
+      if (elvisAvatarWrap) elvisAvatarWrap.hidden = min;
+      if (elvisMiniBtn) elvisMiniBtn.hidden = !min;
+      if (elvisTeaser && min) elvisTeaser.hidden = true;
+      try {
+        sessionStorage.setItem(ELVIS_MINIMIZED_KEY, min ? "1" : "0");
+      } catch (_) {}
+    };
+
+    try {
+      if (sessionStorage.getItem(ELVIS_MINIMIZED_KEY) === "1") {
+        setElvisMinimized(true);
+      }
+    } catch (_) {}
+
+    const renderCalc = () => {
+      const data = ELVIS_PRICES[calcCat] || ELVIS_PRICES.cut;
+      if (elvisCalcWeightsWrap) {
+        elvisCalcWeightsWrap.hidden = Boolean(data.fixed);
+      }
+      if (!elvisCalcResult) return;
+      if (data.fixed) {
+        elvisCalcResult.innerHTML =
+          data.fixed.map(([n, v]) => `<div class="elvis-calc__row"><span>${n}</span><strong>${v}</strong></div>`).join("") +
+          `<div class="elvis-calc__promo">🎁 −500 ₽ новым гостям на полный комплекс с мытьём</div>`;
+      } else {
+        const vals = data.rows[calcWeight] || data.rows.XS;
+        elvisCalcResult.innerHTML =
+          data.names.map((n, idx) => `<div class="elvis-calc__row"><span>${n}</span><strong>${vals[idx]}</strong></div>`).join("") +
+          `<div class="elvis-calc__promo">🎁 −500 ₽ новым гостям (на комплекс с мытьём)</div>`;
+      }
+    };
+
+    elvisTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setElvisOpen(elvisPanel.hidden);
+    });
+
+    if (elvisCloseBtn) {
+      elvisCloseBtn.addEventListener("click", () => setElvisOpen(false));
+    }
+
+    if (elvisHideBtn) {
+      elvisHideBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setElvisMinimized(true);
+      });
+    }
+
+    if (elvisMiniBtn) {
+      elvisMiniBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setElvisMinimized(false);
+        makeElvisHappy(1600, 5);
+      });
+    }
+
+    if (elvisStage && !reducedMotion) {
+      elvisTrigger.addEventListener("mousemove", (e) => {
+        const r = elvisTrigger.getBoundingClientRect();
+        const dx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 10;
+        const dy = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * -8;
+        elvisTrigger.style.transform = `perspective(280px) rotateY(${dx.toFixed(1)}deg) rotateX(${dy.toFixed(1)}deg) translateY(-2px)`;
+      });
+      elvisTrigger.addEventListener("mouseleave", () => {
+        elvisTrigger.style.transform = "";
+      });
+    }
+
+    if (elvisPetBtn) {
+      elvisPetBtn.addEventListener("click", () => {
+        petClicks += 1;
+        if (elvisPetCount) {
+          elvisPetCount.hidden = false;
+          elvisPetCount.textContent = petClicks >= 5 ? `👑 ×${petClicks}` : `💛 ×${petClicks}`;
+        }
+        if (petClicks === 5) {
+          if (elvisSpeech) {
+            elvisSpeech.textContent = "👑 Король рок-н-ролла в восторге! Вы погладили Элвиса 5 раз — ловите двойной звёздный салют!";
+          }
+          makeElvisHappy(2800, 14);
+        } else {
+          let idx;
+          do {
+            idx = Math.floor(Math.random() * PET_QUOTES.length);
+          } while (idx === lastQuoteIdx && PET_QUOTES.length > 1);
+          lastQuoteIdx = idx;
+          if (elvisSpeech) elvisSpeech.textContent = PET_QUOTES[idx];
+          makeElvisHappy(2200, 8);
+        }
+      });
+    }
+
+    if (elvisOpenCalcBtn) {
+      elvisOpenCalcBtn.addEventListener("click", () => {
+        renderCalc();
+        switchElvisView("calc");
+      });
+    }
+
+    if (elvisCalcBackBtn) {
+      elvisCalcBackBtn.addEventListener("click", () => switchElvisView("menu"));
+    }
+
+    document.querySelectorAll("#elvisCalcCats .elvis-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#elvisCalcCats .elvis-chip").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        calcCat = btn.getAttribute("data-cat") || "cut";
+        renderCalc();
+      });
+    });
+
+    document.querySelectorAll("#elvisCalcWeights .elvis-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#elvisCalcWeights .elvis-chip").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        calcWeight = btn.getAttribute("data-w") || "XS";
+        renderCalc();
+      });
+    });
+
+    const triggerBookingWithReason = (reason, presetCat, presetWeight) => {
+      setElvisOpen(false);
+      if (bookingReasonBadge) bookingReasonBadge.textContent = reason;
+      if (petBreedInput && presetCat && presetWeight && !ELVIS_PRICES[presetCat]?.fixed) {
+        if (!petBreedInput.value.trim()) {
+          petBreedInput.value = `Размер ${presetWeight} (${ELVIS_PRICES[presetCat].label})`;
+        }
+      }
+      if (serviceSelect) {
+        const lower = reason.toLowerCase();
+        if (lower.includes("кошк")) serviceSelect.selectedIndex = 3;
+        else if (lower.includes("линьк")) serviceSelect.selectedIndex = 4;
+        else if (lower.includes("new star") || lower.includes("щен")) serviceSelect.selectedIndex = 5;
+        else if (lower.includes("super star")) serviceSelect.selectedIndex = 1;
+        else serviceSelect.selectedIndex = 0;
+      }
+      updateMessengerLinks();
+      openModal(bookingModal);
+    };
+
+    if (elvisCalcBookBtn) {
+      elvisCalcBookBtn.addEventListener("click", () => {
+        const info = ELVIS_PRICES[calcCat] || ELVIS_PRICES.cut;
+        const reason = info.fixed ? info.bookingReason : `${info.bookingReason} • размер ${calcWeight}`;
+        triggerBookingWithReason(reason, calcCat, calcWeight);
+      });
+    }
+
+    if (elvisPromoBtn) {
+      elvisPromoBtn.addEventListener("click", () => {
+        triggerBookingWithReason("Акция: −500 ₽ новым гостям на первый визит");
+      });
+    }
+
+    if (elvisRouteBtn) {
+      elvisRouteBtn.addEventListener("click", () => {
+        setElvisOpen(false);
+        const contacts = document.getElementById("contacts");
+        if (contacts) contacts.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!elvisPanel.hidden && !elvisHelper.contains(e.target)) {
+        setElvisOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !elvisPanel.hidden) {
+        setElvisOpen(false);
+      }
+    });
+
+    // Однократный ненавязчивый тизер за сессию
+    try {
+      const seen = sessionStorage.getItem(ELVIS_TEASER_KEY);
+      const isMin = sessionStorage.getItem(ELVIS_MINIMIZED_KEY) === "1";
+      if (!seen && !isMin && elvisTeaser) {
+        setTimeout(() => {
+          if (elvisPanel.hidden && !document.body.classList.contains("modal-open") && (!elvisAvatarWrap || !elvisAvatarWrap.hidden)) {
+            elvisTeaser.hidden = false;
+            try { sessionStorage.setItem(ELVIS_TEASER_KEY, "1"); } catch (_) {}
+            setTimeout(() => {
+              elvisTeaser.hidden = true;
+            }, 5200);
+          }
+        }, 7000);
+      }
+    } catch (_) {}
   }
 });

@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 
   <script type="application/ld+json">
   {
@@ -1694,6 +1694,91 @@
   <!-- КНОПКА «НАВЕРХ» -->
   <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Вернуться наверх" title="Наверх">↑</button>
 
-  <script src="script.js?v=3"></script>
+  <!-- АНИМИРОВАННЫЙ МАСКОТ-ПОМОЩНИК «ЭЛВИС-КОНСЬЕРЖ» -->
+  <div class="elvis-helper" id="elvisHelper">
+    <div class="elvis-helper__teaser" id="elvisTeaser" hidden>
+      Привет! Я Элвис 🎸 Подсказать цену или свободное окошко?
+    </div>
+
+    <div class="elvis-helper__panel" id="elvisPanel" role="dialog" aria-modal="false" aria-labelledby="elvisPanelTitle" hidden>
+      <div class="elvis-helper__head">
+        <div class="elvis-helper__title-wrap">
+          <strong id="elvisPanelTitle" class="text-gold">✦ Элвис-консьерж</strong>
+          <span class="elvis-helper__status" id="elvisSalonStatus">Салон «Элвис Пёсли»</span>
+        </div>
+        <button type="button" class="elvis-helper__close" id="elvisCloseBtn" aria-label="Закрыть помощника">×</button>
+      </div>
+
+      <div class="elvis-helper__bubble" id="elvisSpeech">
+        Привет! Я помогу рассчитать стоимость по весу, найти парковку или забрать скидку −500 ₽.
+      </div>
+
+      <div class="elvis-helper__view" id="elvisMenuView">
+        <div class="elvis-helper__actions">
+          <button type="button" class="elvis-btn elvis-btn--pet" id="elvisPetBtn">
+            <span>🐾 Почесать Элвиса за ушком</span>
+            <span class="elvis-pet-count" id="elvisPetCount" hidden>0</span>
+          </button>
+          <button type="button" class="elvis-btn elvis-btn--calc" id="elvisOpenCalcBtn">
+            <span>🧮 Быстро рассчитать цену (здесь)</span>
+          </button>
+          <button type="button" class="elvis-btn elvis-btn--gold" id="elvisPromoBtn">
+            <span>🎁 Забрать −500 ₽ новым гостям</span>
+          </button>
+          <button type="button" class="elvis-btn" id="elvisRouteBtn">
+            <span>🚗 Парковка и как пройти</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="elvis-helper__view" id="elvisCalcView" hidden>
+        <div class="elvis-calc__label">1. Выберите тип питомца:</div>
+        <div class="elvis-calc__cats" id="elvisCalcCats">
+          <button type="button" class="elvis-chip is-active" data-cat="cut">✂️ Стрижка</button>
+          <button type="button" class="elvis-chip" data-cat="long">🪮 Линька длин.</button>
+          <button type="button" class="elvis-chip" data-cat="short">✨ Линька корот.</button>
+          <button type="button" class="elvis-chip" data-cat="trim">🪒 Тримминг</button>
+          <button type="button" class="elvis-chip" data-cat="cats">🐱 Кошки</button>
+          <button type="button" class="elvis-chip" data-cat="puppy">🍼 Малыши &lt;6м</button>
+        </div>
+
+        <div id="elvisCalcWeightsWrap">
+          <div class="elvis-calc__label">2. Примерный вес (размер):</div>
+          <div class="elvis-calc__weights" id="elvisCalcWeights">
+            <button type="button" class="elvis-chip is-active" data-w="XS">XS <small>1–3</small></button>
+            <button type="button" class="elvis-chip" data-w="S">S <small>3–6</small></button>
+            <button type="button" class="elvis-chip" data-w="M">M <small>6–10</small></button>
+            <button type="button" class="elvis-chip" data-w="L">L <small>10–15</small></button>
+            <button type="button" class="elvis-chip" data-w="XL">XL <small>15–30</small></button>
+            <button type="button" class="elvis-chip" data-w="XXL">XXL <small>30+</small></button>
+          </div>
+        </div>
+
+        <div class="elvis-calc__result" id="elvisCalcResult"></div>
+
+        <div class="elvis-calc__foot">
+          <button type="button" class="elvis-btn elvis-btn--gold" id="elvisCalcBookBtn">📅 Записаться по расчёту</button>
+          <button type="button" class="elvis-btn" id="elvisCalcBackBtn">← Назад</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="elvis-helper__avatar-wrap" id="elvisAvatarWrap">
+      <button type="button" class="elvis-helper__trigger" id="elvisTrigger" aria-label="Открыть помощника Элвиса" aria-expanded="false">
+        <span class="elvis-helper__pedestal" aria-hidden="true"></span>
+        <span class="elvis-helper__stage" id="elvisStage">
+          <img class="elvis-helper__img elvis-helper__img--idle" src="img/elvis-mascot-idle.webp" alt="Элвис — 3D-маскот груминг-салона" loading="lazy" decoding="async">
+          <img class="elvis-helper__img elvis-helper__img--happy" src="img/elvis-mascot-happy.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <span class="elvis-helper__glint" aria-hidden="true"></span>
+        </span>
+        <span class="elvis-helper__particles" id="elvisParticles" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="elvis-helper__hide" id="elvisHideBtn" title="Свернуть помощника" aria-label="Свернуть помощника">×</button>
+    </div>
+
+    <button type="button" class="elvis-helper__mini" id="elvisMiniBtn" title="Позвать Элвиса" aria-label="Позвать помощника Элвиса" hidden>🐾</button>
+  </div>
+
+  <script src="script.js?v=4"></script>
 </body>
 </html>
