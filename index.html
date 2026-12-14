@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 
   <script type="application/ld+json">
   {
@@ -195,12 +195,17 @@
         <a href="#masters">Мастера</a>
         <a href="#faq">Вопросы</a>
         <a href="#contacts">Контакты</a>
+        <div class="nav__mobile-extras">
+          <a class="btn-secondary btn-sm" href="tel:+79623445402">📞 Позвонить: +7 (962) 344-54-02</a>
+          <a class="btn-secondary btn-sm" href="https://t.me/elvispesley_bot?start=calc" target="_blank" rel="noopener">🧮 Калькулятор цены в Telegram</a>
+          <div class="nav__mobile-hours">Ежедневно 10:00–21:00 • Средний пр. В.О., 46</div>
+        </div>
       </nav>
 
       <div class="header__actions">
         <a class="phone-link" href="tel:+79623445402">+7 (962) 344-54-02</a>
         <button type="button" class="btn-primary btn-sm" data-open-booking="Онлайн-запись на груминг">Записаться</button>
-        <button type="button" class="burger" id="burgerBtn" aria-label="Открыть меню">☰</button>
+        <button type="button" class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">☰</button>
       </div>
     </div>
   </header>
@@ -214,6 +219,15 @@
             <img src="img/hero-banner.jpg" alt="Элвис Пёсли — маскот груминг-салона на Васильевском острове" fetchpriority="high" decoding="async">
           </div>
           <div class="hero__scrim" aria-hidden="true"></div>
+          <div class="hero__sparkles" aria-hidden="true">
+            <span class="hero__sparkle">✦</span>
+            <span class="hero__sparkle">✦</span>
+            <span class="hero__sparkle">✦</span>
+            <span class="hero__sparkle">✦</span>
+            <span class="hero__sparkle">✦</span>
+            <span class="hero__sparkle">✦</span>
+            <span class="hero__sparkle">✦</span>
+          </div>
 
           <div class="hero__content">
             <div class="hero__badge">★ 5.0 на Яндекс Картах и 2ГИС • 4 мин от м. Василеостровская <span class="live-status" id="salonLiveStatus"></span></div>
@@ -439,6 +453,9 @@
           <span class="weight-chip"><strong>L</strong> 10–15 кг</span>
           <span class="weight-chip"><strong>XL</strong> 15–30 кг</span>
           <span class="weight-chip"><strong>XXL</strong> от 30 кг</span>
+        </div>
+        <div class="calc-bot-strip reveal">
+          <a class="btn-secondary btn-sm" href="https://t.me/elvispesley_bot?start=calc" target="_blank" rel="noopener">🧮 Быстрый калькулятор цены и времени в Telegram-боте →</a>
         </div>
 
         <div class="tabs" role="tablist" aria-label="Категории прайса">
@@ -1203,6 +1220,7 @@
               <li>Работа с тревожными, пожилыми и характерными питомцами</li>
               <li>Открытое стекло в зал — вы спокойны за своего друга</li>
               <li>Собственная парковка во дворе без поисков места на В.О.</li>
+              <li>📸 Фото и видеоотчёт питомца в Telegram прямо во время процедуры — по вашему запросу</li>
             </ul>
           </div>
         </div>
@@ -1618,7 +1636,7 @@
 
           <div class="booking-actions">
             <div class="booking-actions__label">Выберите удобный способ записи:</div>
-            <a class="btn-primary" href="https://n1264072.yclients.ru/" target="_blank" rel="noopener" data-goal="click_yclients">
+            <a class="btn-primary" id="bookingPrimaryBtn" href="https://n1264072.yclients.ru/" target="_blank" rel="noopener" data-goal="click_yclients">
               📅 Выбрать время в YCLIENTS →
             </a>
             <div class="booking-actions__messengers">
@@ -1676,6 +1694,6 @@
   <!-- КНОПКА «НАВЕРХ» -->
   <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Вернуться наверх" title="Наверх">↑</button>
 
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>

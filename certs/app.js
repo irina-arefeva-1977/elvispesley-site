@@ -115,10 +115,11 @@ const updateCloudUi = (ok, msg) => {
 async function apiFetch(path, options = {}) {
   const key = getAdminKey();
   if (!key) throw new Error("no_key");
+  if (/[^\x20-\x7E]/.test(key)) throw new Error("non_ascii_key");
   const headers = {
     "Content-Type": "application/json",
     "X-Admin-Key": key,
-    "X-Admin-Actor": getCurrentActor(),
+    "X-Admin-Actor": encodeURIComponent(getCurrentActor()),
     ...(options.headers || {}),
   };
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
@@ -164,12 +165,25 @@ async function syncFromCloud(silent = false) {
     return true;
   } catch (err) {
     state.items = localBefore;
+    if (err.message === "non_ascii_key") {
+      setAdminKey("");
+      updateCloudUi(false, "🔒 Неверная раскладка");
+      renderLedger();
+      if (!silent) {
+        alert("Ключ администратора содержит русские буквы или недопустимые символы. Переключите раскладку на английскую и введите ключ заново.");
+      }
+      return false;
+    }
     if (err.message !== "unauthorized") {
       updateCloudUi(false, "⚠ Нет связи с облаком");
     }
     renderLedger();
-    if (!silent && err.message === "unauthorized") {
-      alert("Неверный ключ администратора. Введите правильный ключ в панели выше.");
+    if (!silent) {
+      if (err.message === "unauthorized") {
+        alert("Неверный ключ администратора. Проверьте ключ и введите его заново в поле выше.");
+      } else {
+        alert("Не удалось соединиться с облаком (" + (err.message || "ошибка сети") + "). Проверьте интернет или VPN и нажмите 🔄.");
+      }
     }
     return false;
   }

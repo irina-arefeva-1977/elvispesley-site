@@ -324,10 +324,27 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---------------------------------------------------------------------------
   const burger = document.getElementById("burgerBtn");
   const nav = document.getElementById("mainNav");
+  const headerEl = document.querySelector(".header");
+  const setMenuOpen = (open) => {
+    if (!burger || !nav) return;
+    nav.classList.toggle("is-open", open);
+    burger.classList.toggle("is-open", open);
+    burger.textContent = open ? "✕" : "☰";
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+    burger.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+  };
   if (burger && nav) {
-    burger.addEventListener("click", () => nav.classList.toggle("is-open"));
+    burger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setMenuOpen(!nav.classList.contains("is-open"));
+    });
     nav.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => nav.classList.remove("is-open"));
+      a.addEventListener("click", () => setMenuOpen(false));
+    });
+    document.addEventListener("click", (e) => {
+      if (nav.classList.contains("is-open") && headerEl && !headerEl.contains(e.target)) {
+        setMenuOpen(false);
+      }
     });
   }
 
@@ -371,6 +388,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const sendTgBooking = document.getElementById("sendTgBooking");
   const sendWaBooking = document.getElementById("sendWaBooking");
   const sendMaxBooking = document.getElementById("sendMaxBooking");
+  const bookingPrimaryBtn = document.getElementById("bookingPrimaryBtn");
   let lastBookingMessage = "";
 
   const updateMessengerLinks = () => {
@@ -379,6 +397,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const service = (serviceSelect && serviceSelect.value) || "Груминг";
     const master = (masterSelect && masterSelect.value) || "Любой мастер";
     const isCert = service.toLowerCase().includes("сертификат");
+    if (bookingPrimaryBtn) {
+      if (isCert) {
+        bookingPrimaryBtn.href = "https://t.me/elvispesley_bot?start=promos";
+        bookingPrimaryBtn.textContent = "🎁 Оформить сертификат в Telegram-боте (СБП) →";
+        bookingPrimaryBtn.setAttribute("data-goal", "click_cert_order");
+      } else {
+        bookingPrimaryBtn.href = "https://n1264072.yclients.ru/";
+        bookingPrimaryBtn.textContent = "📅 Выбрать время в YCLIENTS →";
+        bookingPrimaryBtn.setAttribute("data-goal", "click_yclients");
+      }
+    }
     const msg = isCert
       ? `Здравствуйте! Хочу оформить электронный подарочный сертификат в «Элвис Пёсли».${pet !== "не указан" ? ` Питомец/получатель: ${pet}` : ""}`
       : `Здравствуйте! Хочу записаться в «Элвис Пёсли».\nПитомец: ${pet}\nУслуга/акция: ${service}\nМастер: ${master}`;
@@ -513,7 +542,7 @@ document.addEventListener("DOMContentLoaded", () => {
           btn.textContent = isFeatured ? "🔇 Включить звук" : "🔇 Звук";
         } else {
           btn.classList.add("is-unmuted");
-          btn.textContent = "🔊 Звук вкл";
+          btn.innerHTML = `<span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span> Звук вкл`;
         }
       });
     };
@@ -602,6 +631,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (nav && nav.classList.contains("is-open")) {
+        setMenuOpen(false);
+      }
       document.querySelectorAll(".modal.is-open").forEach(closeModal);
       return;
     }
@@ -719,6 +751,9 @@ document.addEventListener("DOMContentLoaded", () => {
     .filter((item) => item.el);
 
   const updateScrollDetails = () => {
+    if (headerEl) {
+      headerEl.classList.toggle("is-scrolled", window.scrollY > 18);
+    }
     if (scrollProgress) {
       const docH = document.documentElement.scrollHeight - window.innerHeight;
       const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
