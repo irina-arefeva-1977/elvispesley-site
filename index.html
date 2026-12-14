@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 
   <script type="application/ld+json">
   {
@@ -1695,139 +1695,233 @@
   <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Вернуться наверх" title="Наверх">↑</button>
 
   <!-- ЖИВОЙ ПОЛНОРОСТОВОЙ 3D-МАСКОТ И ПОМОЩНИК «ЭЛВИС-КОНСЬЕРЖ» -->
-  <div class="elvis-helper" id="elvisHelper" data-pose="stand">
-    <div class="elvis-tracks" id="elvisTracks" aria-hidden="true"></div>
+  <!-- Живой 60 FPS 2.5D-театр маскота «Элвис-консьерж» -->
+  <div class="elvis-helper" id="elvisHelper" data-season="auto">
+    <div class="elvis-helper__tracks" id="elvisTracks" aria-hidden="true"></div>
 
-    <div class="elvis-actor" id="elvisActor">
-      <div class="elvis-helper__speech-mini" id="elvisSpeechMini" hidden></div>
+    <div class="elvis-helper__actor" id="elvisActor">
+      <div class="elvis-helper__mini-speech" id="elvisSpeechMini" hidden></div>
 
       <div class="elvis-helper__avatar-wrap" id="elvisAvatarWrap">
-        <button type="button" class="elvis-helper__trigger" id="elvisTrigger" aria-label="Открыть помощника Элвиса" aria-expanded="false">
-          <span class="elvis-helper__shadow" aria-hidden="true"></span>
-          <span class="elvis-helper__stage" id="elvisStage">
-            <span class="elvis-helper__stage-flip">
-              <img class="elvis-pose" data-pose="stand" src="img/elvis-full-stand.webp" alt="Элвис — 3D-маскот груминг-салона" decoding="async">
-              <img class="elvis-pose" data-pose="walk1" src="img/elvis-full-walk1.webp" alt="" aria-hidden="true" decoding="async">
-              <img class="elvis-pose" data-pose="walk2" src="img/elvis-full-walk2.webp" alt="" aria-hidden="true" decoding="async">
-              <img class="elvis-pose" data-pose="guitar" src="img/elvis-full-guitar.webp" alt="" aria-hidden="true" decoding="async">
-              <img class="elvis-pose" data-pose="groom" src="img/elvis-full-groom.webp" alt="" aria-hidden="true" decoding="async">
-              <img class="elvis-pose" data-pose="happy" src="img/elvis-full-happy.webp" alt="" aria-hidden="true" decoding="async">
-            </span>
-          </span>
+        <div class="elvis-fx elvis-fx--spotlight" id="fxSpotlight" hidden aria-hidden="true"></div>
+
+        <button
+          type="button"
+          class="elvis-helper__trigger"
+          id="elvisTrigger"
+          aria-expanded="false"
+          aria-controls="elvisPanel"
+          aria-label="Открыть помощника Элвиса и пульт номеров"
+        >
+          <span class="elvis-helper__shadow" id="elvisShadow" aria-hidden="true"></span>
+
+          <div class="elvis-helper__stage" id="elvisStage">
+            <div class="elvis-rig-scale">
+              <div class="elvis-rig" id="elvisRig">
+                <div class="rig-root" id="rigRoot">
+                  <img class="rig-part rig-tail" id="rigTail" src="img/elvis-rig/tail.webp" alt="" width="39" height="38" draggable="false">
+                  <img class="rig-part rig-leg-l" id="rigLegL" src="img/elvis-rig/leg-l.webp" alt="" width="32" height="102" draggable="false">
+                  <img class="rig-part rig-leg-r" id="rigLegR" src="img/elvis-rig/leg-r.webp" alt="" width="48" height="95" draggable="false">
+                  <img class="rig-part rig-arm-r" id="rigArmR" src="img/elvis-rig/arm-r.webp" alt="" width="31" height="90" draggable="false">
+
+                  <div class="rig-torso" id="rigTorso">
+                    <img class="rig-part rig-torso-img" src="img/elvis-rig/torso.webp" alt="" width="60" height="95" draggable="false">
+                    <span class="rig-lapel-pin" id="rigLapelPin" hidden aria-hidden="true">🌹</span>
+                  </div>
+
+                  <div class="rig-arm-l-group" id="rigArmLGroup">
+                    <img class="rig-part rig-arm-l" id="rigArmL" src="img/elvis-rig/arm-l.webp" alt="" width="51" height="58" draggable="false">
+                    <img class="rig-part rig-prop-dryer" id="rigPropDryer" src="img/elvis-rig/prop-dryer.webp" alt="" width="57" height="60" draggable="false">
+                  </div>
+
+                  <img class="rig-part rig-prop-guitar" id="rigPropGuitar" src="img/elvis-rig/prop-guitar.webp" alt="" width="132" height="109" draggable="false">
+
+                  <div class="rig-head-group" id="rigHeadGroup">
+                    <img class="rig-part rig-ear-l" id="rigEarL" src="img/elvis-rig/ear-l.webp" alt="" width="37" height="52" draggable="false">
+                    <img class="rig-part rig-ear-r" id="rigEarR" src="img/elvis-rig/ear-r.webp" alt="" width="25" height="49" draggable="false">
+                    <img class="rig-part rig-head" src="img/elvis-rig/head.webp" alt="Элвис Пёсли" width="52" height="76" draggable="false">
+                    <img class="rig-part rig-pompadour" id="rigPompadour" src="img/elvis-rig/pompadour.webp" alt="" width="59" height="33" draggable="false">
+                    <svg class="rig-part rig-santa-hat" id="rigSantaHat" viewBox="0 0 64 42" width="64" height="42" hidden aria-hidden="true">
+                      <path d="M12 29 C16 8, 36 3, 52 14 C48 19, 43 22, 37 25 L12 29 Z" fill="#C92232" stroke="#7A111D" stroke-width="1.2"/>
+                      <path d="M16 25 C22 12, 37 8, 48 15" fill="none" stroke="#F04D5B" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+                      <rect x="8" y="26" width="38" height="10" rx="5" fill="#FFF9F2" stroke="#E8DFD3" stroke-width="1"/>
+                      <circle cx="53" cy="18" r="6" fill="#FFF9F2" stroke="#E8DFD3" stroke-width="1"/>
+                    </svg>
+                    <img class="rig-part rig-glasses" id="rigGlasses" src="img/elvis-rig/glasses.webp" alt="" width="46" height="21" draggable="false">
+                  </div>
+
+                  <img class="rig-part rig-prop-comb" id="rigPropComb" src="img/elvis-rig/prop-comb.webp" alt="" width="41" height="45" draggable="false">
+                </div>
+              </div>
+            </div>
+
+            <!-- Сценические оверлеи пантомим -->
+            <div class="elvis-fx elvis-fx--fluff" id="fxFluff" hidden aria-hidden="true">
+              <svg viewBox="0 0 46 46" width="32" height="32">
+                <path d="M23 4 C27 8, 34 6, 36 11 C42 12, 42 19, 39 24 C44 29, 39 36, 33 36 C30 42, 23 42, 19 38 C13 42, 8 36, 9 30 C4 26, 6 19, 10 16 C8 10, 14 5, 19 8 Z" fill="#F5E1BE" stroke="#C99A5B" stroke-width="1.4"/>
+                <circle cx="18" cy="21" r="2.2" fill="#2A173B"/>
+                <circle cx="28" cy="21" r="2.2" fill="#2A173B"/>
+                <ellipse cx="23" cy="27" rx="2.8" ry="2" fill="#2A173B"/>
+              </svg>
+            </div>
+
+            <div class="elvis-fx elvis-fx--wind" id="fxWind" hidden aria-hidden="true">
+              <svg viewBox="0 0 64 40" width="46" height="28">
+                <path d="M4 12 C18 8, 32 10, 46 6 C52 4, 56 8, 52 12" fill="none" stroke="#F8D878" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+                <path d="M2 22 C20 20, 38 19, 58 20" fill="none" stroke="#BEE8FF" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+                <path d="M8 31 C22 33, 36 30, 50 34" fill="none" stroke="#F8D878" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+              </svg>
+            </div>
+
+            <div class="elvis-fx elvis-fx--flying-comb" id="fxFlyingComb" hidden aria-hidden="true">
+              <img src="img/elvis-rig/prop-comb.webp" alt="" width="28" height="31" draggable="false">
+            </div>
+
+            <div class="elvis-fx elvis-fx--shoe-spark" id="fxShoeSpark" hidden aria-hidden="true">✦</div>
+
+            <div class="elvis-fx elvis-fx--zzz" id="fxZzz" hidden aria-hidden="true">
+              <span>z</span><span>Z</span><span>z</span>
+            </div>
+          </div>
+
           <span class="elvis-helper__particles" id="elvisParticles" aria-hidden="true"></span>
         </button>
-        <button type="button" class="elvis-helper__hide" id="elvisHideBtn" title="Убрать Элвиса с экрана" aria-label="Убрать Элвиса с экрана">×</button>
+
+        <button
+          type="button"
+          class="elvis-helper__hide"
+          id="elvisHideBtn"
+          aria-label="Скрыть Элвиса с экрана"
+          title="Убрать Элвиса"
+        >×</button>
       </div>
     </div>
 
-    <div class="elvis-helper__panel" id="elvisPanel" role="dialog" aria-modal="false" aria-labelledby="elvisPanelTitle" hidden>
-      <div class="elvis-helper__head">
-        <div class="elvis-helper__title-wrap">
-          <strong id="elvisPanelTitle" class="text-gold">✦ Элвис-консьерж</strong>
-          <span class="elvis-helper__status" id="elvisSalonStatus">Салон «Элвис Пёсли»</span>
+    <div class="elvis-helper__panel" id="elvisPanel" role="dialog" aria-label="Помощник Элвис Пёсли" hidden>
+      <div class="elvis-helper__panel-head">
+        <div>
+          <strong class="elvis-helper__title">Элвис Пёсли</strong>
+          <span class="elvis-helper__status" id="elvisSalonStatus">Салон на В.О., Средний пр., 46</span>
         </div>
-        <button type="button" class="elvis-helper__close" id="elvisCloseBtn" aria-label="Закрыть окно">×</button>
+        <div class="elvis-helper__head-actions">
+          <button type="button" class="elvis-helper__icon-btn" id="elvisSoundBtn" aria-label="Включить звук номеров" title="Включить звук">🔇</button>
+          <button type="button" class="elvis-helper__icon-btn elvis-helper__close" id="elvisCloseBtn" aria-label="Свернуть панель" title="Свернуть панель">×</button>
+        </div>
       </div>
 
-      <div class="elvis-tabs" role="tablist" aria-label="Разделы помощника">
-        <button type="button" class="elvis-tab is-active" role="tab" aria-selected="true" data-elvis-tab="elvis">🎸 Элвис</button>
-        <button type="button" class="elvis-tab" role="tab" aria-selected="false" data-elvis-tab="calc">🧮 Цены</button>
-        <button type="button" class="elvis-tab" role="tab" aria-selected="false" data-elvis-tab="guide">🧭 Гид</button>
+      <div class="elvis-helper__tabs" role="tablist">
+        <button type="button" class="elvis-tab is-active" data-elvis-tab="elvis" role="tab" aria-selected="true">🎸 Номера</button>
+        <button type="button" class="elvis-tab" data-elvis-tab="calc" role="tab" aria-selected="false">🧮 Цены</button>
+        <button type="button" class="elvis-tab" data-elvis-tab="guide" role="tab" aria-selected="false">🧭 Гид</button>
       </div>
 
-      <!-- ВКЛАДКА 1: ЖИВОЙ ЭЛВИС И СЦЕНКИ -->
-      <div class="elvis-helper__view" id="elvisMenuView">
-        <div class="elvis-helper__bubble" id="elvisSpeech">
-          Привет! Я Элвис 🎸 Управляйте моими сценками или выбирайте быстрое действие ниже.
+      <!-- Вкладка 1: Театр номеров + сезонные образы + быстрая запись -->
+      <div class="elvis-view" id="elvisMenuView">
+        <div class="elvis-helper__speech" id="elvisSpeech">
+          Я живой 2.5D-Элвис! Запустите любой мини-номер ниже или погладьте за ушком 🎸
         </div>
 
-        <div class="elvis-stage-controls" aria-label="Команды для Элвиса">
-          <button type="button" class="elvis-cmd" id="elvisPetBtn" title="Погладить Элвиса">
+        <div class="elvis-season-row" aria-label="Сезонный образ">
+          <span class="elvis-season-label">Образ:</span>
+          <button type="button" class="elvis-season-btn is-active" data-season-btn="auto">✨ Авто</button>
+          <button type="button" class="elvis-season-btn" data-season-btn="winter">🎅 Зима</button>
+          <button type="button" class="elvis-season-btn" data-season-btn="spring">🌹 Весна</button>
+          <button type="button" class="elvis-season-btn" data-season-btn="summer">🌺 Лето</button>
+          <button type="button" class="elvis-season-btn" data-season-btn="classic">🎸 Рок</button>
+        </div>
+
+        <div class="elvis-scenes-grid">
+          <button type="button" class="elvis-scene-btn elvis-scene-btn--pet" data-elvis-scene="pet">
             <span>🐾 Погладить</span>
-            <small id="elvisPetCount" hidden>0</small>
+            <span class="elvis-pet-badge" id="elvisPetCount" hidden></span>
           </button>
-          <button type="button" class="elvis-cmd" id="elvisGuitarBtn" title="Сыграть рок-н-ролл">🎸 Гитара</button>
-          <button type="button" class="elvis-cmd" id="elvisGroomBtn" title="Укладка помпадура">💨 Фен</button>
-          <button type="button" class="elvis-cmd" id="elvisWalkBtn" title="Пройтись по экрану">🚶 Прогулка</button>
-          <button type="button" class="elvis-cmd elvis-cmd--wide" id="elvisStoryBtn" title="Рассказать историю из салона">📖 История из салона</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="blowdry">💨 Помпадур</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="fluffhunt">🧶 Колтун</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="concert">🎸 Концерт</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="nap">😴 Вздремнул</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="moonwalk">🌙 Походка</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="juggle">🤹 Гребень</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="polish">👞 Лоферы</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="patrol">🚶 Прогулка</button>
         </div>
 
-        <div class="elvis-helper__actions">
-          <button type="button" class="elvis-btn elvis-btn--gold" id="elvisPromoBtn">
-            <span>🎁 Забрать −500 ₽ новым гостям</span>
-          </button>
-          <button type="button" class="elvis-btn" id="elvisCertBtn">
-            <span>🎫 Подарочный сертификат (СБП)</span>
-          </button>
-          <div class="elvis-btn-row">
-            <a class="elvis-btn elvis-btn--center" href="tel:+79623445402">📞 Позвонить</a>
-            <a class="elvis-btn elvis-btn--center" href="https://t.me/elvispesleygrooming" target="_blank" rel="noopener">💬 Telegram</a>
+        <div class="elvis-actions-grid">
+          <button type="button" class="elvis-btn elvis-btn--gold" id="elvisPromoBtn">🎁 Запись −500 ₽</button>
+          <button type="button" class="elvis-btn" id="elvisCertBtn">🎟️ Сертификат</button>
+          <a href="tel:+79623445402" class="elvis-btn">📞 Позвонить</a>
+          <a href="https://t.me/elvispesley_bot?start=promos" target="_blank" rel="noopener" class="elvis-btn">🤖 Telegram-бот</a>
+        </div>
+      </div>
+
+      <!-- Вкладка 2: Мини-калькулятор цен -->
+      <div class="elvis-view" id="elvisCalcView" hidden>
+        <div class="elvis-calc__group">
+          <div class="elvis-calc__label">Услуга или питомец:</div>
+          <div class="elvis-chips" id="elvisCalcCats">
+            <button type="button" class="elvis-chip is-active" data-cat="cut">Стрижка</button>
+            <button type="button" class="elvis-chip" data-cat="long">Длинная линька</button>
+            <button type="button" class="elvis-chip" data-cat="short">Короткая линька</button>
+            <button type="button" class="elvis-chip" data-cat="trim">Тримминг</button>
+            <button type="button" class="elvis-chip" data-cat="cats">Кошки / куны</button>
+            <button type="button" class="elvis-chip" data-cat="puppy">Щенки / котята</button>
           </div>
         </div>
-      </div>
 
-      <!-- ВКЛАДКА 2: ВСТРОЕННЫЙ МИНИ-КАЛЬКУЛЯТОР -->
-      <div class="elvis-helper__view" id="elvisCalcView" hidden>
-        <div class="elvis-calc__label">1. Выберите тип питомца:</div>
-        <div class="elvis-calc__cats" id="elvisCalcCats">
-          <button type="button" class="elvis-chip is-active" data-cat="cut">✂️ Стрижка</button>
-          <button type="button" class="elvis-chip" data-cat="long">🪮 Линька длин.</button>
-          <button type="button" class="elvis-chip" data-cat="short">✨ Линька корот.</button>
-          <button type="button" class="elvis-chip" data-cat="trim">🪒 Тримминг</button>
-          <button type="button" class="elvis-chip" data-cat="cats">🐱 Кошки</button>
-          <button type="button" class="elvis-chip" data-cat="puppy">🍼 Малыши &lt;6м</button>
-        </div>
-
-        <div id="elvisCalcWeightsWrap">
-          <div class="elvis-calc__label">2. Примерный вес (размер):</div>
-          <div class="elvis-calc__weights" id="elvisCalcWeights">
-            <button type="button" class="elvis-chip is-active" data-w="XS">XS <small>1–3</small></button>
-            <button type="button" class="elvis-chip" data-w="S">S <small>3–6</small></button>
-            <button type="button" class="elvis-chip" data-w="M">M <small>6–10</small></button>
-            <button type="button" class="elvis-chip" data-w="L">L <small>10–15</small></button>
-            <button type="button" class="elvis-chip" data-w="XL">XL <small>15–30</small></button>
-            <button type="button" class="elvis-chip" data-w="XXL">XXL <small>30+</small></button>
+        <div class="elvis-calc__group" id="elvisCalcWeightsWrap">
+          <div class="elvis-calc__label">Размер / вес:</div>
+          <div class="elvis-chips" id="elvisCalcWeights">
+            <button type="button" class="elvis-chip is-active" data-w="XS">XS &lt;3 кг</button>
+            <button type="button" class="elvis-chip" data-w="S">S 3–5 кг</button>
+            <button type="button" class="elvis-chip" data-w="M">M 5–10 кг</button>
+            <button type="button" class="elvis-chip" data-w="L">L 10–20 кг</button>
+            <button type="button" class="elvis-chip" data-w="XL">XL 20–35 кг</button>
+            <button type="button" class="elvis-chip" data-w="XXL">XXL 35+ кг</button>
           </div>
         </div>
 
         <div class="elvis-calc__result" id="elvisCalcResult"></div>
-
-        <button type="button" class="elvis-btn elvis-btn--gold" id="elvisCalcBookBtn">📅 Записаться по расчёту</button>
+        <button type="button" class="elvis-btn elvis-btn--gold elvis-btn--full" id="elvisCalcBookBtn">📅 Записаться по расчёту →</button>
       </div>
 
-      <!-- ВКЛАДКА 3: УМНЫЙ ГИД ПО САЙТУ И УХОДУ -->
-      <div class="elvis-helper__view" id="elvisGuideView" hidden>
-        <div class="elvis-calc__label">Подбор за 1 клик — какая сейчас задача?</div>
-        <div class="elvis-guide__situations" id="elvisGuideSituations">
-          <button type="button" class="elvis-chip" data-situation="shed">🏠 Линяет всё дома</button>
-          <button type="button" class="elvis-chip" data-situation="tangle">✂️ Зарос / колтуны</button>
-          <button type="button" class="elvis-chip" data-situation="cat">🐱 Кошка / мейн-кун</button>
-          <button type="button" class="elvis-chip" data-situation="puppy">🍼 Щенок / котёнок</button>
+      <!-- Вкладка 3: Умный гид и навигация -->
+      <div class="elvis-view" id="elvisGuideView" hidden>
+        <div class="elvis-calc__label">Что нужно вашему хвостику?</div>
+        <div class="elvis-chips" id="elvisGuideSituations">
+          <button type="button" class="elvis-chip" data-situation="shed">🏠 Много шерсти</button>
+          <button type="button" class="elvis-chip" data-situation="tangle">✂️ Колтуны / зарос</button>
+          <button type="button" class="elvis-chip" data-situation="cat">🐱 Котик / мейн-кун</button>
+          <button type="button" class="elvis-chip" data-situation="puppy">🍼 Щенок до 6 мес.</button>
         </div>
 
-        <div class="elvis-helper__bubble elvis-guide__answer" id="elvisGuideAnswer">
-          Нажмите на ситуацию выше — подскажу лучший комплекс и точную цену.
+        <div class="elvis-guide__answer" id="elvisGuideAnswer">
+          Выберите ситуацию выше — Элвис подскажет точный комплекс и сразу откроет запись 🐾
         </div>
 
-        <div class="elvis-calc__label">Быстрый переход по разделам сайта:</div>
         <div class="elvis-guide__links" id="elvisGuideLinks">
-          <a class="elvis-nav-chip" href="#promos">🎁 Акции</a>
-          <a class="elvis-nav-chip" href="#services">✂️ Прайс</a>
-          <a class="elvis-nav-chip" href="#gallery">✨ До / После</a>
-          <a class="elvis-nav-chip" href="#videos">🎬 Видео</a>
-          <a class="elvis-nav-chip" href="#masters">👩‍🎨 Мастера</a>
-          <a class="elvis-nav-chip" href="#reviews">⭐ Отзывы 5.0</a>
-          <a class="elvis-nav-chip" href="#faq">❓ Вопросы</a>
-          <a class="elvis-nav-chip" href="#contacts">🚗 Парковка</a>
+          <a href="#promos">🎁 Акции (−500 ₽)</a>
+          <a href="#services">✂️ Полный прайс</a>
+          <a href="#certificates">🎟️ Сертификаты</a>
+          <a href="#contacts">📍 Адрес и парковка</a>
         </div>
       </div>
 
-      <button type="button" class="elvis-helper__dismiss" id="elvisDismissBtn">× Убрать Элвиса с экрана</button>
+      <button type="button" class="elvis-helper__dismiss" id="elvisDismissBtn">
+        🙈 Убрать Элвиса с экрана
+      </button>
     </div>
 
-    <button type="button" class="elvis-helper__mini" id="elvisMiniBtn" title="Вернуть Элвиса" aria-label="Вернуть помощника Элвиса" hidden>🐾</button>
+    <button
+      type="button"
+      class="elvis-helper__mini"
+      id="elvisMiniBtn"
+      hidden
+      aria-label="Вернуть помощника Элвиса"
+    >
+      🎩 Элвис
+    </button>
   </div>
 
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
+  <script src="elvis-theatre.js?v=1"></script>
 </body>
 </html>
