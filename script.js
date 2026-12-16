@@ -773,12 +773,96 @@ document.addEventListener("DOMContentLoaded", () => {
   updateScrollDetails();
 
   const liveEl = document.getElementById("salonLiveStatus");
-  if (liveEl) {
-    const mskHour = new Date(Date.now() + 3 * 3600 * 1000).getUTCHours();
-    const isOpen = mskHour >= 10 && mskHour < 21;
-    liveEl.innerHTML = isOpen
-      ? `• <span class="live-dot" aria-hidden="true"></span> Открыто до 21:00`
-      : `• <span class="live-dot live-dot--closed" aria-hidden="true"></span> Откроемся в 10:00`;
+  const heroPill = document.getElementById("heroLivePill");
+  const hoursPopover = document.getElementById("hoursPopover");
+  const hoursMenuBadge = document.getElementById("hoursMenuBadge");
+  const hoursMenuCountdown = document.getElementById("hoursMenuCountdown");
+  const hoursWeekList = document.getElementById("hoursWeekList");
+
+  const fmtDuration = (totalMins) => {
+    const m = Math.max(0, Math.round(totalMins));
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    if (h > 0 && rem > 0) return `${h} ч ${rem} мин`;
+    if (h > 0) return `${h} ч`;
+    return `${rem} мин`;
+  };
+
+  const updateSalonHours = () => {
+    const msk = new Date(Date.now() + 3 * 3600 * 1000);
+    const h = msk.getUTCHours();
+    const m = msk.getUTCMinutes();
+    const dow = msk.getUTCDay();
+    const isOpen = h >= 10 && h < 21;
+    const nowMins = h * 60 + m;
+    const minsLeft = isOpen
+      ? 21 * 60 - nowMins
+      : (h < 10 ? 10 * 60 - nowMins : (24 * 60 - nowMins) + 10 * 60);
+
+    if (liveEl) {
+      liveEl.innerHTML = `<span class="live-dot${isOpen ? "" : " live-dot--closed"}" aria-hidden="true"></span><span>${isOpen ? "Открыто до 21:00" : "Закрыто · откроемся в 10:00"}</span>`;
+    }
+    if (heroPill) {
+      const dot = heroPill.querySelector(".live-dot");
+      const txt = heroPill.querySelector(".hero-live-pill__text");
+      if (dot) dot.classList.toggle("live-dot--closed", !isOpen);
+      if (txt) txt.textContent = isOpen ? "Сейчас открыто · до 21:00" : "Сейчас закрыто · откроемся в 10:00";
+    }
+    if (hoursMenuBadge) {
+      hoursMenuBadge.innerHTML = `<span class="live-dot${isOpen ? "" : " live-dot--closed"}" aria-hidden="true"></span><span>${isOpen ? "Салон сейчас открыт" : "Салон сейчас закрыт"}</span>`;
+    }
+    if (hoursMenuCountdown) {
+      hoursMenuCountdown.textContent = `${isOpen ? "До закрытия: " : "До открытия: "}${fmtDuration(minsLeft)} (МСК)`;
+    }
+    if (hoursWeekList) {
+      hoursWeekList.querySelectorAll("li[data-day]").forEach((li) => {
+        li.classList.toggle("is-today", Number(li.getAttribute("data-day")) === dow);
+      });
+    }
+  };
+
+  if (liveEl || heroPill || hoursPopover) {
+    updateSalonHours();
+    setInterval(updateSalonHours, 60000);
+  }
+
+  if (hoursPopover) {
+    const syncHoursAria = () => {
+      if (heroPill) heroPill.setAttribute("aria-expanded", String(hoursPopover.open));
+    };
+    hoursPopover.addEventListener("toggle", syncHoursAria);
+
+    if (heroPill) {
+      heroPill.addEventListener("click", (e) => {
+        e.stopPropagation();
+        hoursPopover.open = !hoursPopover.open;
+        syncHoursAria();
+        if (hoursPopover.open) {
+          const rect = hoursPopover.getBoundingClientRect();
+          if (rect.top < 80 || rect.bottom > window.innerHeight - 60) {
+            hoursPopover.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (hoursPopover.open && !hoursPopover.contains(e.target) && (!heroPill || !heroPill.contains(e.target))) {
+        hoursPopover.open = false;
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && hoursPopover.open) {
+        hoursPopover.open = false;
+      }
+    });
+
+    hoursPopover.querySelectorAll("[data-open-booking]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        hoursPopover.open = false;
+      });
+    });
   }
 
   // ---------------------------------------------------------------------------

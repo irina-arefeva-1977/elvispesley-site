@@ -39,13 +39,13 @@ img{max-width:100%}a{text-decoration:none;color:inherit}button{font:inherit;back
 .hero__cta a:hover,.welcome:hover{color:#fff}
 .salon-strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#140824;display:grid;grid-template-columns:1.04fr 1fr .87fr .9fr;align-items:center;padding:29px var(--space)}
 .salon-strip>*{display:grid;gap:6px;align-content:center}
-.salon-strip a+a,.salon-strip button{border-left:1px solid var(--line);padding-left:clamp(18px,3vw,70px)}
-.salon-strip b,.salon-strip button{font:normal clamp(19px,1.6vw,32px)/1.17 var(--font-serif);color:#FAF7F2}
+.salon-strip>*+*{border-left:1px solid var(--line);padding-left:clamp(18px,3vw,70px)}
+.salon-strip b,.salon-strip>button{font:normal clamp(19px,1.6vw,32px)/1.17 var(--font-serif);color:#FAF7F2}
 .salon-strip span{font:14px/1.3 var(--font-sans);color:#E6D5B8}
-.salon-strip button{display:flex;align-items:center;gap:13px;min-height:54px;color:var(--honey);text-align:left}
+.salon-strip>button{display:flex;align-items:center;gap:13px;min-height:54px;color:var(--honey);text-align:left}
 .salon-strip i{font:18px var(--font-sans);color:var(--honey)}
-.salon-strip #salonLiveStatus{margin:0;padding:0;background:none;display:flex;gap:4px}
-.salon-strip .live-dot{display:none}
+.salon-strip #salonLiveStatus{margin:0;padding:0;background:none;display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--text-champagne)}
+.salon-strip .live-dot{display:inline-block;flex-shrink:0}
 .premiere .section{padding:clamp(64px,6.5vw,128px) 0}
 .premiere .section--pattern{background:#140824}
 .premiere .section--rich{background:#140824}
@@ -209,7 +209,7 @@ body:has(#elvisPanel:not([hidden])) #scrollTopBtn,body:has(#elvisRewardCard:not(
  #elvisHelper .elvis-helper__mini-speech{bottom:63px}
  #scrollTopBtn{bottom:84px}
  .salon-strip b{font-size:16px}.salon-strip button{font-size:16px}.salon-strip{padding:21px 5vw;gap:17px 10px}
- .salon-strip a+a,.salon-strip button{padding-left:12px}
+ .salon-strip>*+*{padding-left:12px}
  .salon-strip span{font-size:12px}
  #elvisHelper #elvisPanel{bottom:180px;max-height:calc(100dvh - 194px)}
 }
@@ -828,3 +828,32 @@ body.reading #elvisHelper:not(.performing) #elvisTrigger{height:143px;width:88px
  #elvisHelper.live-show .elvis-helper__actor{bottom:114px}
 }
 @media(prefers-reduced-motion:reduce){.premiere .header,.premiere #mainNav,.premiere .burger:before,.premiere .burger:after,#elvisHelper #elvisPanel{transition:none!important}}
+/* Живой индикатор и интерактивное меню режима работы салона */
+.hero-live-pill{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--border-gold-strong);background:rgba(20,8,36,.82);color:var(--text-champagne);font:600 13px/1.3 var(--font-sans);cursor:pointer;transition:border-color .22s,background .22s,transform .22s;backdrop-filter:blur(8px)}
+.hero-live-pill:hover{border-color:var(--gold-highlight);background:rgba(42,20,74,.92);transform:translateY(-1px)}
+.hero-live-pill__caret{color:var(--gold-highlight);font-size:12px;transition:transform .22s}
+.hero-live-pill[aria-expanded="true"] .hero-live-pill__caret{transform:rotate(180deg)}
+.hours-popover{position:relative}
+.hours-popover summary{list-style:none;cursor:pointer;display:grid;gap:6px;align-content:center;user-select:none}
+.hours-popover summary::-webkit-details-marker{display:none}
+.hours-popover summary b{display:inline-flex;align-items:center;gap:7px}
+.hours-caret{font-family:var(--font-sans);font-size:13px;color:var(--gold-highlight);-webkit-text-fill-color:currentColor;transition:transform .22s}
+.hours-popover[open] .hours-caret{transform:rotate(180deg)}
+.hours-popover__card{position:absolute;bottom:calc(100% + 14px);left:0;z-index:45;width:min(360px,calc(100vw - 24px));padding:18px;border-radius:14px;background:linear-gradient(160deg,#23103f 0%,#140824 100%);border:1px solid var(--border-gold-strong);box-shadow:0 20px 56px rgba(8,2,18,.78);display:grid;gap:12px;color:var(--text-primary)}
+.hours-popover__head{display:flex;flex-direction:column;gap:4px;padding-bottom:10px;border-bottom:1px solid var(--border-gold-subtle)}
+.hours-badge{display:inline-flex;align-items:center;gap:8px;font:700 14px/1.35 var(--font-sans);color:var(--text-primary)}
+.hours-countdown{font:500 12.5px/1.35 var(--font-sans);color:var(--gold-highlight)}
+.hours-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.hours-list li{display:flex;justify-content:space-between;align-items:center;padding:5px 9px;border-radius:7px;font:500 13px/1.35 var(--font-sans);color:var(--text-champagne)}
+.hours-list li.is-today{background:rgba(212,175,55,.16);border:1px solid var(--border-gold-subtle);color:var(--text-primary);font-weight:700}
+.premiere .hours-popover__card b{font:600 13px/1.35 var(--font-sans);color:var(--gold-highlight);-webkit-text-fill-color:currentColor;background:none;width:auto}
+.hours-note{margin:0;font:400 12px/1.45 var(--font-sans);color:var(--text-champagne)}
+.hours-actions{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:2px}
+.premiere .hours-actions .btn-primary,.premiere .hours-actions .btn-secondary{min-height:38px;padding:9px 12px;font:600 13px/1.2 var(--font-sans);text-align:center;justify-content:center;display:inline-flex;align-items:center;gap:6px;border-radius:8px;border-left:1px solid transparent}
+.premiere .hours-actions .btn-secondary{border-color:var(--border-gold-strong);color:var(--gold-highlight);background:transparent}
+@media(max-width:980px){
+ .hours-popover__card{position:fixed;left:12px;right:12px;bottom:74px;top:auto;width:auto;max-height:calc(100dvh - 100px);overflow:auto;z-index:220}
+}
+@media(max-width:680px){
+ .hero-live-pill{margin-top:10px;padding:6px 11px;font-size:12px}
+}

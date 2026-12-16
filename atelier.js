@@ -28,7 +28,7 @@
  const master=document.querySelector(guidePage?'.mast nav a[href$="#masters"]':'#mainNav a[href="#masters"]');
  if(master){
   const pop=document.createElement('details');pop.className='visit-nav';
-  const base=guidePage?'../index.html':'';
+  const base=guidePage?'../':'';
   pop.innerHTML='<summary>О салоне</summary><div>'+[['specials','SPA и сертификаты'],['videos','Живая атмосфера'],['masters','Мастера'],['reviews','Отзывы владельцев'],['faq','Частые вопросы']].map(([id,title])=>'<a href="'+base+'#'+id+'">'+title+'</a>').join('')+'</div>';
   master.after(pop);
   addEventListener('click',e=>{if(!pop.contains(e.target)||e.target.closest('a'))pop.open=false});
@@ -37,12 +37,6 @@
  let prices=document.querySelector('#cost');
  if(prices){tabs(prices,'[data-group]','.rates');prices.querySelectorAll('.rates').forEach(g=>tabs(g,'[data-size]','.tariff'))}
  if(!document.getElementById('elvisHelper'))return;
- const award=document.querySelector('#masters .award-banner');
- if(award){
-  const note=document.createElement('details');note.className='why';
-  note.innerHTML='<summary>О подходе мастеров и косметике</summary>';
-  document.querySelector('.masters-grid').after(note);note.append(award);
- }
  const limit=(selector,n,title)=>{
   const area=document.querySelector(selector);
   if(!area||area.children.length<=n)return;
@@ -115,7 +109,6 @@
   }
  };
  document.querySelector('[data-ask]').addEventListener('click',e=>e.stopPropagation());
- document.addEventListener('DOMContentLoaded',()=>{const chip=document.getElementById('salonLiveStatus');if(chip?.firstChild?.nodeType===3)chip.firstChild.textContent='';});
  const mark=()=>document.body.classList.toggle('reading',scrollY>innerHeight*.63);
  mark();addEventListener('scroll',mark,{passive:true});
  // Keep one source of truth for the calculation. The native controls forward to the existing actions.

@@ -167,7 +167,7 @@
     })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
   </script>
   
-<link rel="stylesheet" href="atelier.css?v=3"></head>
+<link rel="stylesheet" href="atelier.css?v=4"></head>
 <body class="premiere">
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   <noscript><div><img src="https://mc.yandex.ru/watch/114951646" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
@@ -218,6 +218,11 @@
   <div class="hero__sparkles" aria-hidden="true"><span class="hero__sparkle">✦</span><span class="hero__sparkle">✦</span><span class="hero__sparkle">✦</span><span class="hero__sparkle">✦</span><span class="hero__sparkle">✦</span><span class="hero__sparkle">✦</span><span class="hero__sparkle">✦</span></div>
   <div class="hero__content">
    <div class="issue">Санкт-Петербург &ensp;·&ensp; Васильевский остров</div>
+   <button type="button" class="hero-live-pill" id="heroLivePill" aria-controls="hoursPopover" aria-expanded="false">
+     <span class="live-dot" aria-hidden="true"></span>
+     <span class="hero-live-pill__text">Ежедневно 10:00–21:00</span>
+     <span class="hero-live-pill__caret" aria-hidden="true">▾</span>
+   </button>
    <h1 id="headline">Груминг собак<br><em>и кошек</em></h1>
    <p class="hero__lead">Бережный уход без седации.<br> В четырёх минутах от метро «Василеостровская».</p>
    <div class="hero__cta"><button type="button" class="btn-primary" data-open-booking="Онлайн-запись на груминг">Записаться онлайн <span>→</span></button><a href="#services">Услуги и цены</a></div>
@@ -225,7 +230,32 @@
   </div>
  </div>
  <div class="salon-strip"><a href="#contacts"><b>Средний пр. В.О., 46</b><span>Бесплатная парковка во дворе</span></a>
- <a href="#contacts"><b>Ежедневно с 10 до 21</b><span id="salonLiveStatus"></span></a>
+ <details class="hours-popover" id="hoursPopover">
+   <summary>
+     <b>Ежедневно с 10 до 21 <span class="hours-caret" aria-hidden="true">▾</span></b>
+     <span id="salonLiveStatus" class="live-status"></span>
+   </summary>
+   <div class="hours-popover__card" role="region" aria-label="Режим работы салона">
+     <div class="hours-popover__head">
+       <span id="hoursMenuBadge" class="hours-badge"></span>
+       <span id="hoursMenuCountdown" class="hours-countdown"></span>
+     </div>
+     <ul class="hours-list" id="hoursWeekList">
+       <li data-day="1"><span>Понедельник</span><b>10:00–21:00</b></li>
+       <li data-day="2"><span>Вторник</span><b>10:00–21:00</b></li>
+       <li data-day="3"><span>Среда</span><b>10:00–21:00</b></li>
+       <li data-day="4"><span>Четверг</span><b>10:00–21:00</b></li>
+       <li data-day="5"><span>Пятница</span><b>10:00–21:00</b></li>
+       <li data-day="6"><span>Суббота</span><b>10:00–21:00</b></li>
+       <li data-day="0"><span>Воскресенье</span><b>10:00–21:00</b></li>
+     </ul>
+     <p class="hours-note">Онлайн-запись работает 24/7 • Бесплатная парковка во дворе по звонку за минуту до подъезда.</p>
+     <div class="hours-actions">
+       <button type="button" class="btn-primary btn-sm" data-open-booking="Онлайн-запись на груминг">Записаться 24/7</button>
+       <a class="btn-secondary btn-sm" href="tel:+79623445402">Позвонить</a>
+     </div>
+   </div>
+ </details>
  <a href="#reviews"><b>5,0 <i>★</i></b><span>Отзывы гостей салона</span></a>
  <button data-all type="button">Уход по породам <i>↗</i></button></div>
 </section>
@@ -1886,9 +1916,9 @@
         </div>
 
         <a class="btn-secondary btn-sm" href="https://t.me/elvispesley_bot?start=calc" target="_blank" rel="noopener">Калькулятор в Telegram</a></dialog>
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
   <script defer src="menu.js?v=1"></script>
-  <script defer src="atelier.js?v=1"></script>
+  <script defer src="atelier.js?v=2"></script>
   <script defer src="elvis/band.js?v=1"></script>
   <script defer src="elvis/hunt.js?v=1"></script>
   <script defer src="elvis/elvis-theatre.js?v=7"></script>
