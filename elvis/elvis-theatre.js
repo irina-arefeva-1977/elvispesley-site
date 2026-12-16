@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const fxZzz = document.getElementById("fxZzz");
 
   const BRIDGE = window.ElvisSiteBridge || {};
-  const systemReduced=matchMedia("(prefers-reduced-motion: reduce)").matches;let quietMotion=systemReduced;
+  const systemReduced=matchMedia("(prefers-reduced-motion: reduce)").matches;let quietMotion=false;
   const REDUCED_MOTION=false;
   const MINIMIZED_KEY = "elvis_preview11_minimized";
   const SEASON_KEY = "elvis_season_mode";
@@ -451,13 +451,32 @@ document.addEventListener('elvis-music-error',()=>{
     } else if (name === "patrol") {
       const maxX = getMaxWalkX();
       walkTarget = xPos > maxX * 0.45 ? Math.random() * (maxX * 0.3) : maxX * (0.45 + Math.random() * 0.5);
+      if (!fromUserClick) showCue("Обход салона 🐾", 1700);
     } else if (name === "moonwalk") {
       const maxX = getMaxWalkX();
       walkReverse = true;
       walkTarget = xPos > maxX * 0.4 ? Math.max(0, xPos - 140) : Math.min(maxX, xPos + 140);
       
       if (!fromUserClick) showCue("Хи-хи! 🕺", 1700);
-    } else if (name === "happy" || name === "salute") {
+    } else if (name === "salute") {
+      if (!fromUserClick) showCue("Добро пожаловать! 🎸", 1900);
+    } else if (name === "polish") {
+      if (!fromUserClick) showCue("Полирую лоферы! ✨", 1800);
+    } else if (name === "juggle") {
+      if (!fromUserClick) showCue("Лови гребень! 🪮", 1800);
+    } else if (name === "nap") {
+      if (!fromUserClick) showCue("Тсс... минутка сна 💤", 1800);
+    } else if (name === "gift") {
+      if (!fromUserClick) showCue("Подарок −500 ₽! 🎁", 1900);
+    } else if (name === "sneeze") {
+      if (!fromUserClick) showCue("Апчхи! 🤧", 1500);
+    } else if (name === "shake") {
+      if (!fromUserClick) showCue("Пушистый блеск! ✨", 1600);
+    } else if (name === "sniff") {
+      if (!fromUserClick) showCue("Где вкусняшка? 🦴", 1700);
+    } else if (name === "love") {
+      if (!fromUserClick) showCue("Обожаю гостей! 💛", 1700);
+    } else if (name === "happy") {
       
     }
 
@@ -870,39 +889,46 @@ document.addEventListener('elvis-music-error',()=>{
   };
 
   // Injected into the original assistant's lexical scope by src/site.cjs.
+const bootTime=performance.now();
 const impro=document.getElementById('elvisImprov'),showBtn=document.getElementById('elvisShow');
 let spontaneous=!quietMotion,opening=true,history=[],follow='',lastScroll=-5000,previousSection='',lastMouse=0;
 const choose=values=>values[Math.floor(Math.random()*values.length)];
 const bySection={
- '#promos':['gift','tie','shades'], '#specials':['gift','juggle','bow'],
- '#services':['polish','comb','tie','listen'], '#masters':['bow','tie','comb'],
- '#gallery':['shades','listen','comb'], '#faq':['listen','sniff'], '#contacts':['salute','patrol'],
- '#reviews':['bow','happy','love'], '#videos':['listen','tie']
+ '#promos':['gift','blowdry','moonwalk','concert'],
+ '#specials':['gift','juggle','polish','concert'],
+ '#services':['blowdry','polish','juggle','moonwalk'],
+ '#masters':['polish','blowdry','patrol','salute'],
+ '#gallery':['moonwalk','juggle','concert','shades'],
+ '#faq':['sniff','nap','juggle','shake'],
+ '#contacts':['patrol','salute','moonwalk','polish'],
+ '#reviews':['concert','love','salute','moonwalk'],
+ '#videos':['concert','moonwalk','juggle']
 };
 const encores={sniff:['listen','sneeze'],sneeze:['comb','shades'],shake:['blowdry','comb'],blowdry:['comb','shades'],gift:['love','bow'],tie:['shades','bow'],juggle:['sniff','bow'],polish:['moonwalk','tie'],nap:['shake','sniff'],concert:['bow']};
 const noInterrupt=()=>minimized||!panel.hidden||document.hidden||hunt.visible||videoWatching||!rewardCard?.hidden||
  document.body.matches('.modal-open,.nav-open')||document.querySelector('dialog[open],.visit-nav[open]')||
- document.activeElement?.matches('input,textarea,select')||performance.now()-lastScroll<950;
+ document.activeElement?.matches('input,textarea,select')||performance.now()-lastScroll<450;
 function scheduleAutoDirector(delay){
  clearTimeout(directorTimer);
  if(minimized||!spontaneous)return;
- const wait=delay??(opening?1060:follow?1040:5700+Math.random()*4900);
+ const wait=delay??(opening?900:follow?1200:3800+Math.random()*3000);
  directorTimer=setTimeout(()=>{
    if(!spontaneous||minimized)return;
+   if(opening&&!window.drawElvis&&performance.now()-bootTime<4500){scheduleAutoDirector(400);return}
    if(noInterrupt()||scene||walkTarget!==null){scheduleAutoDirector(840);return}
    const page=BRIDGE.getActiveSectionHref?.()||'';
    const fresh=page!==previousSection;
-   const picks=bySection[page]||['patrol','sniff','blowdry','juggle','moonwalk','shake','tie','concert','shades','listen','sneeze','nap','polish'];
+   const picks=bySection[page]||['blowdry','moonwalk','polish','juggle','patrol','concert','sniff','nap','sneeze','shake','gift'];
    let available=picks.filter(name=>!history.slice(-4).includes(name));
    if(!available.length)available=['patrol','salute','blowdry','juggle','moonwalk','polish'].filter(n=>!history.slice(-3).includes(n));
    let action=opening?'salute':follow&&!fresh?follow:choose(available);
    if(!window.drawElvis&&!['salute','happy','blowdry','concert','nap','moonwalk','juggle','polish','patrol'].includes(action))action=choose(['blowdry','moonwalk','polish','juggle']);
    const reply=!!follow;follow='';
-   if(opening){follow=window.drawElvis?'tie':'blowdry';opening=false}
+   if(opening){follow=choose(['blowdry','polish','moonwalk','juggle']);opening=false}
    else if(!reply&&encores[action]&&Math.random()<.66)follow=choose(encores[action]);
    previousSection=page;history=[...history,action].slice(-5);
    startScene(action,false);
-   scheduleAutoDirector((scene?.duration||3700)+(follow?670:4900+Math.random()*5500));
+   scheduleAutoDirector((scene?.duration||3800)+(follow?1100:3400+Math.random()*3200));
  },wait);
 }
 function updateImpro(){

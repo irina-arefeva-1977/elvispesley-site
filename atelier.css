@@ -86,9 +86,9 @@ img{max-width:100%}a{text-decoration:none;color:inherit}button{font:inherit;back
 #directory img{width:46px;height:46px;object-fit:cover;border-radius:50%}
 #compare .price-intro{display:block}#compare .price-mascot-card{display:none}
 #compare .tiers-grid{grid-template-columns:1fr}
-#elvisCanvas{position:absolute;inset:auto auto 0 -12%;width:124%;height:100%;user-select:none;filter:drop-shadow(0 3px 4px #14082441);pointer-events:none}
+#elvisCanvas{position:absolute;inset:auto auto 0 -12%;width:124%;height:100%;z-index:1;user-select:none;filter:drop-shadow(0 0 8px rgba(212,175,55,.28)) drop-shadow(0 3px 5px rgba(10,4,20,.65));pointer-events:none}
 #elvisCanvas[hidden],.has-volume #elvisStage,.has-volume #fxWind,.has-volume #fxFlyingComb{display:none}
-#elvisHelper.has-volume #elvisShadow{box-shadow:none;background:radial-gradient(ellipse,#140824b8,transparent 68%)}
+#elvisHelper.has-volume #elvisShadow{display:block;position:absolute;left:50%;transform:translateX(-50%);width:82%;height:18px;bottom:1px;z-index:0;border-radius:50%;border:1px solid rgba(212,175,55,.32);box-shadow:0 0 14px rgba(212,175,55,.35);background:radial-gradient(ellipse at 50% 50%,rgba(243,229,171,.46) 0%,rgba(212,175,55,.22) 50%,transparent 78%)}
 #elvisHelper #elvisRewardCard{position:fixed;right:16px;bottom:clamp(185px,24vh,240px);width:min(310px,calc(100vw - 32px));padding:22px;border-radius:14px;box-shadow:0 14px 50px #1408246b;border-color:#D4AF37;background:#140824}
 #elvisHelper #elvisPanel{background:#140824fa;border:1px solid var(--line);box-shadow:0 14px 65px #14082470;overscroll-behavior:contain}
 #elvisHelper .elvis-btn--gold,#elvisHelper .elvis-tab.is-active{background:var(--honey);color:var(--velvet)}
@@ -195,7 +195,7 @@ body:has(#elvisPanel:not([hidden])) #scrollTopBtn,body:has(#elvisRewardCard:not(
 @media(max-width:680px){
  #services .price-item__head{align-items:flex-start;gap:12px}
  #services .price-item__desc{font-size:13px}#services .price-item__name{font-size:15px}
- .premiere .mobile-bar{padding-right:68px;gap:5px}
+ .premiere .mobile-bar{padding-right:10px;gap:6px}
  .premiere .mobile-bar .btn-sm{padding:9px 4px;font-size:12px;min-width:0}
  #elvisHelper:not(.performing,.walking-back):has(#elvisPanel[hidden]) .elvis-helper__actor{right:10px;bottom:2px}
  #elvisHelper:not(.performing,.walking-back):has(#elvisPanel[hidden]) .elvis-helper__trigger{height:56px;width:44px}
@@ -749,25 +749,25 @@ body.premiere:not(.nav-open) .header.fold:not(:focus-within){transform:translate
 .premiere .header:has(#mainNav.is-open){transform:none!important}
 .premiere #scrollTopBtn{bottom:238px}
 @media(min-width:681px){
- body.reading #elvisHelper:not(.in-game,.live-show):has(#elvisPanel[hidden]) #elvisTrigger{width:clamp(54px,5.5vw,86px);height:clamp(90px,9vw,142px)}
- body.reading #elvisHelper:not(.in-game,.live-show):has(#elvisPanel[hidden]) .elvis-helper__actor{right:7px;bottom:10px}
- body.reading #scrollTopBtn{bottom:clamp(132px,12vw,185px)}
+ body.reading #elvisHelper:not(.performing,.in-game,.live-show):has(#elvisPanel[hidden]) #elvisTrigger{width:clamp(76px,7.2vw,100px);height:clamp(128px,12vw,168px)}
+ body.reading #elvisHelper:not(.performing,.in-game,.live-show):has(#elvisPanel[hidden]) .elvis-helper__actor{right:10px;bottom:14px}
+ body.reading #scrollTopBtn{bottom:clamp(182px,15vw,224px)}
  body.reading #elvisHelper .enlarge-elvis{display:none}
 }
-@media(max-width:680px){.premiere #scrollTopBtn{bottom:84px}}
+@media(max-width:680px){.premiere #scrollTopBtn{bottom:206px}}
 @media(max-width:680px){
- body.premiere:not(.reading) #elvisHelper:not(.in-game,.live-show,.walking-back):has(#elvisPanel[hidden]) .elvis-helper__actor{bottom:5px;right:4px}
- body.premiere:not(.reading) #elvisHelper:not(.in-game,.live-show,.walking-back):has(#elvisPanel[hidden]) #elvisTrigger{width:59px;height:98px}
+ body.premiere:not(.reading) #elvisHelper:not(.in-game,.live-show,.walking-back):has(#elvisPanel[hidden]) .elvis-helper__actor{bottom:68px;right:6px}
+ body.premiere:not(.reading) #elvisHelper:not(.in-game,.live-show,.walking-back):has(#elvisPanel[hidden]) #elvisTrigger{width:76px;height:126px}
  body.premiere:not(.reading) .salon-strip{padding-right:60px}
- body.premiere:not(.reading) #elvisHelper:not(.walking-back,.in-game,.live-show):has(#elvisPanel[hidden]) .enlarge-elvis{right:5px;bottom:-4px;padding-block:2px;background:#140824;font-size:10px;min-height:20px;min-width:45px}
- body.premiere:not(.reading) #elvisHelper:not(.in-game,.live-show,.walking-back):has(#elvisPanel[hidden]) #elvisCanvas{bottom:13px}
- body.reading .scroll-top-btn{bottom:211px}
+ body.premiere:not(.reading) #elvisHelper:not(.walking-back,.in-game,.live-show):has(#elvisPanel[hidden]) .enlarge-elvis{display:flex;right:88%;bottom:6px;padding:3px 7px;background:#140824f2;font-size:10.5px;min-height:24px;min-width:46px}
+ body.premiere:not(.reading) #elvisHelper:not(.in-game,.live-show,.walking-back):has(#elvisPanel[hidden]) #elvisCanvas{bottom:4px}
+ body.reading .scroll-top-btn{bottom:192px}
 }
 @media(max-width:680px){
- body.reading #elvisHelper:not(.in-game,.live-show):has(#elvisPanel[hidden]) .elvis-helper__actor{right:7px;bottom:2px}
- body.reading #elvisHelper:not(.in-game,.live-show):has(#elvisPanel[hidden]) #elvisTrigger{width:53px;height:64px}
- body.reading #elvisHelper:not(.in-game,.live-show):has(#elvisPanel[hidden]) .elvis-helper__hide{display:none}
- body.reading .scroll-top-btn{bottom:79px;left:auto;right:9px}
+ body.reading #elvisHelper:not(.performing,.in-game,.live-show):has(#elvisPanel[hidden]) .elvis-helper__actor{right:6px;bottom:68px}
+ body.reading #elvisHelper:not(.performing,.in-game,.live-show):has(#elvisPanel[hidden]) #elvisTrigger{width:64px;height:106px}
+ body.reading #elvisHelper:not(.performing,.in-game,.live-show):has(#elvisPanel[hidden]) .elvis-helper__hide{display:none}
+ body.reading .scroll-top-btn{bottom:192px;left:auto;right:9px}
  body.premiere:not(.reading) .salon-strip{padding-right:45px}
  body.premiere .salon-strip b{font-size:clamp(12.5px,3.4vw,16px)}
 }
@@ -810,12 +810,13 @@ body.reading #elvisHelper:not(.performing) #elvisTrigger{height:143px;width:88px
 #elvisHelper:has(#elvisPanel:not([hidden])) #elvisTrigger{height:148px;width:93px}
 @media(max-width:680px){
  #elvisHelper .enlarge-elvis{display:none}
- #elvisHelper #elvisTrigger,#elvisHelper:has(#elvisPanel:not([hidden])) #elvisTrigger{height:113px;width:69px}
- body:not(.reading) #elvisHelper:not(.performing,.walking-back):has(#elvisPanel[hidden]) .elvis-helper__actor{bottom:78px;right:8px}
- body:not(.reading) #elvisHelper:not(.performing,.walking-back):has(#elvisPanel[hidden]) #elvisTrigger{height:113px;width:69px}
+ #elvisHelper .elvis-helper__actor{bottom:68px;right:6px}
+ #elvisHelper #elvisTrigger,#elvisHelper:has(#elvisPanel:not([hidden])) #elvisTrigger{height:126px;width:76px}
+ body:not(.reading) #elvisHelper:not(.performing,.walking-back):has(#elvisPanel[hidden]) .elvis-helper__actor{bottom:68px;right:6px}
+ body:not(.reading) #elvisHelper:not(.performing,.walking-back):has(#elvisPanel[hidden]) #elvisTrigger{height:126px;width:76px}
  body:not(.reading) #elvisHelper.has-volume:not(.performing,.walking-back):has(#elvisPanel[hidden]) #elvisTrigger:before{display:none}
- body:not(.reading) #elvisHelper:not(.walking-back,.in-game,.live-show):has(#elvisPanel[hidden]) .enlarge-elvis{display:flex;bottom:6px;right:84%;min-height:24px}
- body.reading #elvisHelper:not(.performing,.walking-back) #elvisTrigger{height:56px;width:44px}
+ body:not(.reading) #elvisHelper:not(.walking-back,.in-game,.live-show):has(#elvisPanel[hidden]) .enlarge-elvis{display:flex;bottom:6px;right:88%;min-height:24px}
+ body.reading #elvisHelper:not(.performing,.walking-back) #elvisTrigger{height:106px;width:64px}
  #elvisHelper.live-show #elvisEndShow{bottom:71px}
  #elvisHelper.live-show .elvis-helper__actor{bottom:114px}
 }
