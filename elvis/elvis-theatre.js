@@ -64,8 +64,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const fxZzz = document.getElementById("fxZzz");
 
   const BRIDGE = window.ElvisSiteBridge || {};
-  const REDUCED_MOTION = false;
-  const MINIMIZED_KEY = "elvis_helper_minimized_v2";
+  const systemReduced=matchMedia("(prefers-reduced-motion: reduce)").matches;let quietMotion=systemReduced;
+  const REDUCED_MOTION=false;
+  const MINIMIZED_KEY = "elvis_preview11_minimized";
   const SEASON_KEY = "elvis_season_mode";
   const STICKER_KEY = "elvis_fluff_caught";
 
@@ -88,6 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if ((month === 10 && day >= 28) || (month === 11 && day <= 2)) {
       return "holiday-halloween";
     }
+    if(month===9||month===10||month===11)return "fall";
     if (month === 12 || month === 1) return "winter";
     if (month >= 2 && month <= 5) return "spring";
     if (month >= 6 && month <= 8) return "summer";
@@ -127,71 +129,31 @@ document.addEventListener("DOMContentLoaded", () => {
   applySeasonLook();
 
   // Живые студийные звуки гитары и мягких эффектов (Пункт 3 — выкл. по умолчанию)
-  let soundEnabled = false;
-  let currentAudio = null;
-  const SOUND_BANK = {
-    riff: { src: "audio/guitar-riff.mp3?v=1", volume: 0.42 },
-    chord: { src: "audio/guitar-chord.mp3?v=1", volume: 0.4 },
-    chime: { src: "audio/sparkle.mp3?v=1", volume: 0.36 },
-    whoosh: { src: "audio/whoosh.mp3?v=1", volume: 0.34 },
-  };
-  const audioPool = {};
+  const band=window.makeElvisBand('elvis/music/');
+const stopCurrentAudio=()=>band.stop();
+const playChime=()=>band.play('sparkle');
+const musicFor={show:'show',salute:'hello',concert:'twang',singer:'lounge',dance:'funk',moonwalk:'funk',fluffhunt:'dash',blowdry:'brush',juggle:'sparkle',gift:'gift',shades:'hello',love:'gift',happy:'sparkle',shake:'brush',comb:'sparkle',tie:'hello'};
+const updateSoundBtn=()=>{
+ if(!soundBtn)return;
+ soundBtn.textContent=band.enabled?'♫':'♪';
+ soundBtn.classList.toggle('is-on',band.enabled);
+ soundBtn.title=band.enabled?'Выключить музыку Элвиса':'Включить музыку Элвиса';
+ soundBtn.setAttribute('aria-label',soundBtn.title);
+ soundBtn.setAttribute('aria-pressed',String(band.enabled));
+};
+updateSoundBtn();
+soundBtn?.addEventListener('click',()=>{
+ band.set(!band.enabled);updateSoundBtn();
+ if(band.enabled){
+  if(scene&&musicFor[scene.name])band.play(musicFor[scene.name],(performance.now()-scene.start)/1000,scene.duration/1000);
+  else band.play('hello');
+ }
+});
+document.addEventListener('elvis-music-error',()=>{
+ band.set(false);updateSoundBtn();
+ if(speechEl)speechEl.textContent='Не удалось включить музыку. Повторите нажатие на ноту.';
+});
 
-  const stopCurrentAudio = () => {
-    if (!currentAudio) return;
-    try {
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
-    } catch (_) {}
-    currentAudio = null;
-  };
-
-  const playSound = (key) => {
-    if (!soundEnabled) return;
-    const cfg = SOUND_BANK[key];
-    if (!cfg) return;
-    try {
-      let a = audioPool[key];
-      if (!a) {
-        a = new Audio(cfg.src);
-        a.preload = "auto";
-        audioPool[key] = a;
-      }
-      stopCurrentAudio();
-      a.volume = cfg.volume;
-      a.currentTime = 0;
-      currentAudio = a;
-      const p = a.play();
-      if (p && typeof p.catch === "function") p.catch(() => {});
-    } catch (_) {}
-  };
-
-  const playGuitarRiff = () => playSound("riff");
-  const playGuitarChord = () => playSound("chord");
-  const playChime = () => playSound("chime");
-  const playWhoosh = () => playSound("whoosh");
-
-  const updateSoundBtn = () => {
-    if (!soundBtn) return;
-    soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
-    soundBtn.classList.toggle("is-on", soundEnabled);
-    soundBtn.title = soundEnabled ? "Выключить звук номеров" : "Включить живые звуки (гитара и эффекты)";
-  };
-  updateSoundBtn();
-
-  if (soundBtn) {
-    soundBtn.addEventListener("click", () => {
-      soundEnabled = !soundEnabled;
-      updateSoundBtn();
-      if (soundEnabled) {
-        playGuitarChord();
-      } else {
-        stopCurrentAudio();
-      }
-    });
-  }
-
-  // Точные цены салона (1-в-1 с прайсом на сайте)
   const ELVIS_PRICES = {
     cut: {
       label: "Стригущиеся породы",
@@ -261,6 +223,8 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   };
 
+  const rates={"cut":{"rows":{"XS":["2 200 ₽ (50 мин)","3 000 ₽ (2 ч)","2 700 ₽ (1 ч 5 мин)","3 700 ₽ (2 ч)"],"S":["2 500 ₽ (1 ч)","3 500 ₽ (2 ч)","3 000 ₽ (1 ч 5 мин)","4 500 ₽ (2 ч)"],"M":["2 800 ₽ (1 ч 45 мин)","4 000 ₽ (2 ч 30 мин)","3 500 ₽ (1 ч 45 мин)","5 000 ₽ (2 ч 45 мин)"],"L":["3 500 ₽ (2 ч 30 мин)","4 700 ₽ (4 ч)","4 500 ₽ (2 ч 45 мин)","5 500 ₽ (4 ч 15 мин)"],"XL":["4 000 ₽ (3 ч)","5 500 ₽ (5 ч)","5 000 ₽ (3 ч 15 мин)","6 500 ₽ (4 ч 30 мин)"],"XXL":["5 000 ₽ (3 ч)","6 500 ₽ (4 ч)","6 000 ₽ (2 ч 30 мин)","8 000 ₽ (4 ч)"]},"names":["Super Star без стрижки","Super Star со стрижкой","Dog-n-Roll без стрижки","Dog-n-Roll со стрижкой"]},"long":{"rows":{"XS":["1 000 ₽ (1 ч)","2 000 ₽ (1 ч)","1 500 ₽ (1 ч 15 мин)","3 000 ₽ (1 ч 15 мин)"],"S":["1 250 ₽ (1 ч)","2 500 ₽ (1 ч 30 мин)","1 750 ₽ (1 ч 15 мин)","3 500 ₽ (1 ч 45 мин)"],"M":["1 500 ₽ (1 ч)","3 000 ₽ (2 ч)","2 250 ₽ (1 ч 15 мин)","4 500 ₽ (2 ч 15 мин)"],"L":["2 500 ₽ (1 ч 30 мин)","5 000 ₽ (3 ч 30 мин)","3 000 ₽ (1 ч 45 мин)","6 000 ₽ (3 ч 45 мин)"],"XL":["3 500 ₽ (1 ч 30 мин)","6 000 ₽ (4 ч 30 мин)","4 000 ₽ (1 ч 45 мин)","7 000 ₽ (4 ч 45 мин)"],"XXL":["4 500 ₽ (1 ч 45 мин)","7 000 ₽ (3 ч)","4 700 ₽ (1 ч 30 мин)","8 000 ₽ (3 ч)"]},"names":["Super Star: вычес без мытья","Super Star: экспресс-линька с мытьём","Dog-n-Roll: вычес без мытья","Dog-n-Roll: экспресс-линька с мытьём"]},"short":{"rows":{"XS":["800 ₽ (30 мин)","1 500 ₽ (1 ч)","1 000 ₽ (45 мин)","2 000 ₽ (1 ч 15 мин)"],"S":["1 200 ₽ (40 мин)","2 000 ₽ (1 ч 15 мин)","1 500 ₽ (50 мин)","2 500 ₽ (1 ч 30 мин)"],"M":["1 500 ₽ (50 мин)","2 500 ₽ (1 ч 40 мин)","2 000 ₽ (1 ч)","3 000 ₽ (1 ч 50 мин)"],"L":["2 000 ₽ (1 ч)","3 500 ₽ (2 ч)","2 500 ₽ (1 ч 10 мин)","4 000 ₽ (2 ч 15 мин)"],"XL":["2 500 ₽ (1 ч 10 мин)","4 000 ₽ (2 ч 20 мин)","3 000 ₽ (1 ч 20 мин)","4 500 ₽ (2 ч 35 мин)"],"XXL":["3 000 ₽ (1 ч 20 мин)","4 500 ₽ (2 ч 40 мин)","3 500 ₽ (1 ч 35 мин)","5 000 ₽ (3 ч)"]},"names":["Super Star: вычес без мытья","Super Star: экспресс-линька с мытьём","Dog-n-Roll: вычес без мытья","Dog-n-Roll: экспресс-линька с мытьём"]},"trim":{"rows":{"XS":["2 000 ₽ (50 мин)","3 000 ₽ (1 ч 30 мин)","2 200 ₽ (1 ч 5 мин)","4 000 ₽ (1 ч 45 мин)"],"S":["2 200 ₽ (1 ч)","4 000 ₽ (2 ч)","3 000 ₽ (1 ч 15 мин)","5 000 ₽ (2 ч 15 мин)"],"M":["2 800 ₽ (1 ч 45 мин)","5 000 ₽ (3 ч)","4 000 ₽ (1 ч 45 мин)","6 000 ₽ (3 ч 15 мин)"],"L":["3 500 ₽ (2 ч 30 мин)","6 000 ₽ (4 ч)","5 000 ₽ (2 ч 45 мин)","7 000 ₽ (4 ч 15 мин)"],"XL":["4 000 ₽ (3 ч)","7 000 ₽ (5 ч)","5 500 ₽ (3 ч 15 мин)","8 000 ₽ (5 ч 15 мин)"],"XXL":["4 500 ₽ (3 ч)","8 000 ₽ (5 ч 30 мин)","6 000 ₽ (2 ч 30 мин)","8 500 ₽ (6 ч)"]},"names":["Super Star без тримминга","Super Star с триммингом","Dog-n-Roll без тримминга","Dog-n-Roll с триммингом"]},"cats":{"fixed":[["Короткая шерсть","2 500 ₽ / 3 500 ₽ / 4 000 ₽"],["Длинная шерсть","3 000 ₽ / 4 000 ₽ / 4 500 ₽"],["Мейн-кун","3 000 ₽ / 4 500 ₽ / 5 500 ₽"]]},"puppy":{"fixed":[["Знакомство New Star","2 500 ₽ (1 ч 30 мин)"]]}};
+  for(const key in rates) Object.assign(ELVIS_PRICES[key],rates[key]);
   const SECTION_GREETINGS = {
     "#promos": "Смотрите акции! Новым гостям дарим −500 ₽ на первый полный комплекс с мытьём.",
     "#services": "Откройте «🧮 Цены» — сразу покажу точную стоимость и время по весу!",
@@ -413,7 +377,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
+  const hunt = window.makeElvisHunt(fxFluff,{stop(){stopCurrentAudio();scene=null;walkTarget=0;clearSceneFx();trigger.focus({preventScroll:true})},replay(){startScene("fluffhunt",true)}});
+  let heldAt=0;
+  document.addEventListener('visibilitychange',()=>{
+   if(!hunt.active)return;
+   if(document.hidden){heldAt=performance.now();return}
+   if(heldAt && scene?.name==='fluffhunt')scene.start+=performance.now()-heldAt;
+   heldAt=0;
+  });
   const clearSceneFx = () => {
+    helper.classList.remove("performing","in-game","live-show");
+    delete helper.dataset.act;
+    if(document.getElementById('elvisEndShow'))document.getElementById('elvisEndShow').hidden=true;
+    if(hunt.active)hunt.close();
     setPlayingButton("");
     if (fxSpotlight) fxSpotlight.hidden = true;
     if (fxFluff) fxFluff.hidden = true;
@@ -425,16 +401,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const startScene = (name, fromUserClick = false) => {
     if (minimized || REDUCED_MOTION) return;
+    if(!fromUserClick&&quietMotion&&name!=="salute")return;
     clearSceneFx();
+    helper.classList.add("performing");helper.dataset.act=name;
+    if(fromUserClick){follow='';opening=false;scheduleAutoDirector(8400)}
+    if(name==="show"){endShow.hidden=false;helper.classList.add("live-show")}
     setPlayingButton(name);
     walkTarget = null;
     walkReverse = false;
+    if (hunt.visible)hunt.close();
     const now = performance.now();
 
     const durations = {
       blowdry: 6400,
-      fluffhunt: 9000,
-      concert: 6400,
+      fluffhunt: 15000,
+      concert: fromUserClick?16000:5400, show: band.times.show*1000,
+      singer: band.times.lounge*1000,dance: band.times.funk*1000,
+      tie:4500,shake:4200,listen:3800,sniff:4300,shades:3800,comb:4800,bow:3500,gift:5400,love:4700,sneeze:4400,
       nap: 6200,
       moonwalk: 4800,
       juggle: 5200,
@@ -448,20 +431,23 @@ document.addEventListener("DOMContentLoaded", () => {
       name,
       start: now,
       duration: durations[name] || 4500,
-      flags: {},
+      flags: {},automatic: !fromUserClick && (name!=="salute" || rewardCard?.hidden),
     };
 
+    if(musicFor[name])band.play(musicFor[name],0,scene.duration/1000);
+    else stopCurrentAudio();
+    if (fromUserClick && name!=="happy" && name!=="salute"){setOpen(false);}
     if (name === "concert") {
-      playGuitarRiff();
+      
       if (fxSpotlight) fxSpotlight.hidden = false;
       if (!fromUserClick) showCue("🎸", 1800);
     } else if (name === "blowdry") {
-      playWhoosh();
+      
       if (!fromUserClick) showCue("Пш-ш-ш! 💨", 1800);
     } else if (name === "fluffhunt") {
       const maxX = getMaxWalkX();
-      walkTarget = xPos > maxX * 0.45 ? 18 : Math.min(maxX, xPos + 135);
-      if (fxFluff) fxFluff.hidden = false;
+      if(rewardCard)rewardCard.hidden=true;
+      hunt.start();
     } else if (name === "patrol") {
       const maxX = getMaxWalkX();
       walkTarget = xPos > maxX * 0.45 ? Math.random() * (maxX * 0.3) : maxX * (0.45 + Math.random() * 0.5);
@@ -469,10 +455,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const maxX = getMaxWalkX();
       walkReverse = true;
       walkTarget = xPos > maxX * 0.4 ? Math.max(0, xPos - 140) : Math.min(maxX, xPos + 140);
-      playGuitarChord();
+      
       if (!fromUserClick) showCue("Хи-хи! 🕺", 1700);
     } else if (name === "happy" || name === "salute") {
-      playGuitarChord();
+      
     }
 
     const labels = {
@@ -520,6 +506,8 @@ document.addEventListener("DOMContentLoaded", () => {
   scheduleBlink();
 
   const stopAllMotion = () => {
+    stopCurrentAudio();
+    hunt.close();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = null;
     clearTimeout(directorTimer);
@@ -580,7 +568,7 @@ document.addEventListener("DOMContentLoaded", () => {
         walkReverse = false;
         faceFlip = false;
       } else {
-        const speed = walkReverse ? 68 : 78;
+        const speed = hunt.active ? 102 : walkReverse ? 68 : 78;
         const step = Math.sign(diff) * Math.min(dist, speed * dt);
         xPos += step;
         // Обычно смотрит туда, куда идёт; в moonwalk — спиной вперёд!
@@ -609,6 +597,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 3. Поверх накладываем хореографию активного комедийного номера!
     if (scene) {
+      if(['show','concert','singer','dance'].includes(scene.name)&&band.enabled&&band.playing)
+        scene.start=now-band.time*1000;
       const p = Math.min(1, (now - scene.start) / scene.duration);
       const sName = scene.name;
 
@@ -668,38 +658,13 @@ document.addEventListener("DOMContentLoaded", () => {
           tgt.tail = Math.sin(t * 14) * 20;
         }
       } else if (sName === "fluffhunt") {
-        // Охота на летающий кликабельный колтунчик!
-        if (fxFluff && p < 0.76) {
-          fxFluff.hidden = false;
-          const fx = Math.sin(t * 3.4) * 34 - 52;
-          const fy = -58 + Math.cos(t * 4.6) * 14;
-          fxFluff.style.transform = `translate3d(${fx.toFixed(1)}px, ${fy.toFixed(1)}px, 0) scale(${p > 0.72 ? Math.max(0, 1 - (p - 0.72) * 4) : 1})`;
-        }
-        tgt.glassesY = 7;
-        tgt.headRot = -12 + Math.sin(t * 6) * 8;
-        if (p > 0.45 && p < 0.76) {
-          tgt.dryerOp = 1;
-          tgt.armL = -10;
-          if (fxWind) fxWind.hidden = false;
-          if (!scene.flags.woosh) {
-            scene.flags.woosh = true;
-            playWhoosh();
-            showCue("Поймай! 🧶", 1600);
-          }
-        } else if (p >= 0.76) {
-          wantExpr = "tongue";
-          if (fxWind) fxWind.hidden = true;
-          if (fxFluff) fxFluff.hidden = true;
-          if (!scene.flags.pop) {
-            scene.flags.pop = true;
-            burstParticles(10, ["✨", "✦", "🐾"]);
-            playChime();
-            showCue("Чисто! ✨", 1400);
-          }
-          tgt.rootY = -10 * Math.sin(((p - 0.76) / 0.24) * Math.PI);
-          tgt.tail = Math.sin(t * 16) * 22;
-        }
-      } else if (sName === "concert") {
+        hunt.tick((now-scene.start)/1000);
+        const [hx,hy]=hunt.center;
+        const desired=Math.max(0, Math.min(innerWidth-152, innerWidth-hx-96));
+        if(!quietMotion)walkTarget=Math.abs(desired-xPos)>55?desired:null;
+        tgt.headRot=12*(hx/innerWidth-.5);tgt.armL=-41+Math.sin(t*5)*17;tgt.glassesY=4;
+        if(p>=1)hunt.missed();
+          } else if (["concert","show","dance","singer"].includes(sName)) {
         if (fxSpotlight) fxSpotlight.hidden = false;
         tgt.guitarOp = 1;
         if (p < 0.82) {
@@ -842,7 +807,9 @@ document.addEventListener("DOMContentLoaded", () => {
         tgt.glassesY = 6;
       }
 
-      if (p >= 1) {
+      if(p >= 1) {
+        if(scene.name==="show")stopCurrentAudio();
+        if(xPos>2 && !quietMotion)walkTarget=0;
         scene = null;
         clearSceneFx();
       }
@@ -859,6 +826,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // Применяем трансформации к DOM
     actor.style.transform = `translate3d(${-xPos.toFixed(1)}px, 0, 0)`;
 
+    helper.classList.toggle("walking-back",walkTarget!==null);
+    if(window.drawElvis) { helper.classList.toggle("walking-back",walkTarget!==null);window.drawElvis({now,scene,walkTarget,walkReverse,faceFlip,lookX,lookY,videoWatching,quietMotion,target:hunt.active?hunt.center:null,band});rafId=requestAnimationFrame(stepFrame);return; }
     const dirSign = faceFlip ? -1 : 1;
     if (rigRoot) {
       rigRoot.style.transform = `translate3d(0, ${cur.rootY.toFixed(2)}px, 0) rotate(${cur.rootRot.toFixed(2)}deg) scale(${(dirSign * cur.rootSqX).toFixed(3)}, ${cur.rootSqY.toFixed(3)})`;
@@ -900,34 +869,65 @@ document.addEventListener("DOMContentLoaded", () => {
     rafId = requestAnimationFrame(stepFrame);
   };
 
-  const scheduleAutoDirector = () => {
-    clearTimeout(directorTimer);
-    if (minimized || REDUCED_MOTION) return;
-    const delay = 10000 + Math.random() * 6000;
-    directorTimer = setTimeout(() => {
-      if (
-        !minimized &&
-        !scene &&
-        !videoWatching &&
-        walkTarget === null &&
-        panel.hidden &&
-        !document.body.classList.contains("modal-open") &&
-        !document.body.classList.contains("nav-open") &&
-        !document.hidden
-      ) {
-        const pool = ["blowdry", "fluffhunt", "concert", "nap", "moonwalk", "juggle", "polish", "patrol"];
-        let idx;
-        do {
-          idx = Math.floor(Math.random() * pool.length);
-        } while (idx === lastSceneIdx);
-        lastSceneIdx = idx;
-        startScene(pool[idx], false);
-      }
-      scheduleAutoDirector();
-    }, delay);
-  };
+  // Injected into the original assistant's lexical scope by src/site.cjs.
+const impro=document.getElementById('elvisImprov'),showBtn=document.getElementById('elvisShow');
+let spontaneous=!quietMotion,opening=true,history=[],follow='',lastScroll=-5000,previousSection='',lastMouse=0;
+const choose=values=>values[Math.floor(Math.random()*values.length)];
+const bySection={
+ '#promos':['gift','tie','shades'], '#specials':['gift','juggle','bow'],
+ '#services':['polish','comb','tie','listen'], '#masters':['bow','tie','comb'],
+ '#gallery':['shades','listen','comb'], '#faq':['listen','sniff'], '#contacts':['salute','patrol'],
+ '#reviews':['bow','happy','love'], '#videos':['listen','tie']
+};
+const encores={sniff:['listen','sneeze'],sneeze:['comb','shades'],shake:['blowdry','comb'],blowdry:['comb','shades'],gift:['love','bow'],tie:['shades','bow'],juggle:['sniff','bow'],polish:['moonwalk','tie'],nap:['shake','sniff'],concert:['bow']};
+const noInterrupt=()=>minimized||!panel.hidden||document.hidden||hunt.visible||videoWatching||!rewardCard?.hidden||
+ document.body.matches('.modal-open,.nav-open')||document.querySelector('dialog[open],.visit-nav[open]')||
+ document.activeElement?.matches('input,textarea,select')||performance.now()-lastScroll<950;
+function scheduleAutoDirector(delay){
+ clearTimeout(directorTimer);
+ if(minimized||!spontaneous)return;
+ const wait=delay??(opening?1060:follow?1040:5700+Math.random()*4900);
+ directorTimer=setTimeout(()=>{
+   if(!spontaneous||minimized)return;
+   if(noInterrupt()||scene||walkTarget!==null){scheduleAutoDirector(840);return}
+   const page=BRIDGE.getActiveSectionHref?.()||'';
+   const fresh=page!==previousSection;
+   const picks=bySection[page]||['patrol','sniff','blowdry','juggle','moonwalk','shake','tie','concert','shades','listen','sneeze','nap','polish'];
+   let available=picks.filter(name=>!history.slice(-4).includes(name));
+   if(!available.length)available=['patrol','salute','blowdry','juggle','moonwalk','polish'].filter(n=>!history.slice(-3).includes(n));
+   let action=opening?'salute':follow&&!fresh?follow:choose(available);
+   if(!window.drawElvis&&!['salute','happy','blowdry','concert','nap','moonwalk','juggle','polish','patrol'].includes(action))action=choose(['blowdry','moonwalk','polish','juggle']);
+   const reply=!!follow;follow='';
+   if(opening){follow=window.drawElvis?'tie':'blowdry';opening=false}
+   else if(!reply&&encores[action]&&Math.random()<.66)follow=choose(encores[action]);
+   previousSection=page;history=[...history,action].slice(-5);
+   startScene(action,false);
+   scheduleAutoDirector((scene?.duration||3700)+(follow?670:4900+Math.random()*5500));
+ },wait);
+}
+function updateImpro(){
+ impro.setAttribute('aria-pressed',String(spontaneous));
+ impro.textContent=spontaneous?'Импровизация включена':'Импровизация выключена';
+}
+function cancelAuto(){
+ if(!scene?.automatic||hunt.active)return;
+ scene=null;walkTarget=null;faceFlip=false;xPos=0;clearSceneFx();stopCurrentAudio();
+}
+addEventListener('scroll',()=>{lastScroll=performance.now()},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!scene)scheduleAutoDirector(1700)});
+impro.onclick=()=>{
+ spontaneous=!spontaneous;quietMotion=systemReduced&&!spontaneous;
+ if(!spontaneous){cancelAuto();follow=''}else{opening=true;setOpen(false)}
+ updateImpro();scheduleAutoDirector(520);
+};
+updateImpro();
+showBtn.onclick=()=>{
+ band.set(true);updateSoundBtn();startScene('show',true);
+};
+const endShow=document.getElementById('elvisEndShow');
+endShow.onclick=()=>{scene=null;clearSceneFx();stopCurrentAudio();trigger.focus({preventScroll:true});scheduleAutoDirector(9000)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scene?.name==='show')endShow.click()});
 
-  // Переключение вкладок и панели
   const switchTab = (tabName) => {
     document.querySelectorAll("[data-elvis-tab]").forEach((b) => {
       const active = b.getAttribute("data-elvis-tab") === tabName;
@@ -945,13 +945,19 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const setOpen = (open) => {
+    if(open){
+      cancelAuto();
+      if(scene?.name==='show'||scene?.name==='concert'||scene?.name==='singer'||scene?.name==='dance'){scene=null;clearSceneFx();stopCurrentAudio()}
+      if(rewardCard)rewardCard.hidden=true;
+    }
+    if(open && hunt.visible){hunt.close();scene=null;clearSceneFx()}
     panel.hidden = !open;
     trigger.setAttribute("aria-expanded", open ? "true" : "false");
     if (speechMini) speechMini.hidden = true;
     if (open) {
       walkTarget = null;
       faceFlip = false;
-      if (window.innerWidth <= 680 && xPos > 60) xPos = 16;
+      if (xPos > 2) xPos = 0;
       switchTab("elvis");
       if (!scene) startScene("happy", true);
     }
@@ -982,18 +988,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = ELVIS_PRICES[calcCat] || ELVIS_PRICES.cut;
     if (calcWeightsWrap) calcWeightsWrap.hidden = Boolean(data.fixed);
     if (!calcResultEl) return;
+    const service=document.getElementById("quote-service"),weight=document.getElementById("quote-size"),coat=document.getElementById("quote-coat");
+    if(service){
+      service.value=calcCat;
+      weight.value=calcWeight;
+      weight.parentElement.hidden=Boolean(data.fixed);
+      coat.parentElement.hidden=calcCat!=="cats";
+    }
     const cosmeticNote = calcCat !== "puppy"
       ? `<div class="elvis-calc__cosmetic" style="margin-top:6px;font-size:10.5px;color:rgba(247,239,227,0.78);">🧴 Используемая косметика: Super Star / Cat Star — Artero, Dog-n-Roll / Cat-n-Roll — True Iconic</div>`
       : "";
     if (data.fixed) {
       calcResultEl.innerHTML =
-        data.fixed.map(([n, v]) => `<div class="elvis-calc__row"><span>${n}</span><strong>${v}</strong></div>`).join("") +
+        (calcCat==="cats" && coat ? data.fixed[Number(coat.value)][1].split(" / ").map((price,i)=>[["Вычёс без мытья","Cat Star","Cat-n-Roll"][i],price]) : data.fixed).map(([n, v]) => `<div class="elvis-calc__row"><span>${n}</span><strong>${v.replace(/( \(.+\))$/, "<small>$1</small>")}</strong></div>`).join("") +
         cosmeticNote +
         `<div class="elvis-calc__promo">🎁 −500 ₽ новым гостям на полный комплекс с мытьём</div>`;
     } else {
       const vals = data.rows[calcWeight] || data.rows.XS;
       calcResultEl.innerHTML =
-        data.names.map((n, i) => `<div class="elvis-calc__row"><span>${n}</span><strong>${vals[i]}</strong></div>`).join("") +
+        data.names.map((n, i) => `<div class="elvis-calc__row"><span>${n}</span><strong>${vals[i].replace(" ("," <small>(")}</small></strong></div>`).join("") +
         cosmeticNote +
         `<div class="elvis-calc__promo">🎁 −500 ₽ новым гостям (на комплекс с мытьём)</div>`;
     }
@@ -1063,19 +1076,18 @@ document.addEventListener("DOMContentLoaded", () => {
       clearSceneFx();
       try { localStorage.setItem(STICKER_KEY, "1"); } catch (_) {}
       if (stickerUnlockedEl) stickerUnlockedEl.hidden = false;
-      if (rewardCard) rewardCard.hidden = false;
-      burstParticles(16, ["🏆", "🎁", "✦", "🐾", "💛"]);
-      playChime();
-      setTimeout(() => { playGuitarChord(); }, 380);
+      if (rewardCard) {rewardCard.hidden = false;rewardCard.querySelector("a")?.focus({preventScroll:true});}
+      if(!quietMotion)burstParticles(11, ["✦", "✧"]);
       startScene("salute", false);
       if (speechEl) speechEl.textContent = "🏆 Колтун пойман! Награда открыта — забирайте наш стикерпак Элвиса для Telegram!";
     });
   }
 
+  if(rewardCard)helper.append(rewardCard);
   if (rewardCloseBtn && rewardCard) {
     rewardCloseBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      rewardCard.hidden = true;
+      rewardCard.hidden = true;trigger.focus({preventScroll:true});
     });
   }
 
@@ -1252,13 +1264,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       setMinimized(false);
       scheduleBlink();
-      // Через 3.5 сек на первом экране Элвис сам разыграет первый короткий приветственный жест!
-      setTimeout(() => {
-        if (!minimized && !scene && !videoWatching && panel.hidden && !document.body.classList.contains("modal-open")) {
-          startScene("blowdry", false);
-        }
-      }, 3800);
-    }
+      }
   } catch (_) {
     setMinimized(false);
   }

@@ -31,11 +31,8 @@
   <meta name="twitter:image" content="https://elvispesley.ru/img/og-cover.jpg">
 
   <!-- Кириллические шрифты дизайн-системы: Playfair Display и Manrope -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="styles.css?v=8">
+      
+  <link rel="stylesheet" href="styles.css?v=9">
 
   <script type="application/ld+json">
   {
@@ -169,10 +166,12 @@
       });
     })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
   </script>
-</head>
-<body>
+  
+<link rel="stylesheet" href="atelier.css?v=1"></head>
+<body class="premiere">
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   <noscript><div><img src="https://mc.yandex.ru/watch/114951646" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  
 
   <!-- ЛИПКАЯ ШАПКА -->
   <header class="header">
@@ -182,18 +181,18 @@
           <img src="img/logo-3d.jpg" alt="Логотип груминг-салона Элвис Пёсли">
         </span>
         <span>
-          <span class="brand__title text-gold">ЭЛВИС ПЁСЛИ</span>
+          <span class="brand__title text-gold">Элвис Пёсли</span>
           <span class="brand__sub">Груминг-салон • В.О., Средний, 46</span>
         </span>
       </a>
 
       <nav class="nav" id="mainNav" aria-label="Основная навигация">
         <a href="#promos">Акции</a>
-        <a href="#services">Услуги и цены</a>
+        <a href="#services">Услуги и цены</a><button type="button" data-all>По породам</button>
         <a href="#gallery">До / После</a>
         <a href="#videos">Видео</a>
         <a href="#masters">Мастера</a>
-        <a href="#faq">Вопросы</a>
+        <a class="mobile-reviews" href="#reviews">Отзывы</a><a href="#faq">Вопросы</a>
         <a href="#contacts">Контакты</a>
         <div class="nav__mobile-extras">
           <a class="btn-secondary btn-sm" href="tel:+79623445402">📞 Позвонить: +7 (962) 344-54-02</a>
@@ -212,90 +211,25 @@
 
   <main id="top">
     <!-- 1. ПЕРВЫЙ ЭКРАН (HERO) -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero__stage">
-          <div class="hero__bg">
-            <img src="img/hero-banner.jpg" alt="Элвис Пёсли — маскот груминг-салона на Васильевском острове" fetchpriority="high" decoding="async">
-          </div>
-          <div class="hero__scrim" aria-hidden="true"></div>
-          <div class="hero__sparkles" aria-hidden="true">
-            <span class="hero__sparkle">✦</span>
-            <span class="hero__sparkle">✦</span>
-            <span class="hero__sparkle">✦</span>
-            <span class="hero__sparkle">✦</span>
-            <span class="hero__sparkle">✦</span>
-            <span class="hero__sparkle">✦</span>
-            <span class="hero__sparkle">✦</span>
-          </div>
+    <section class="hero" aria-labelledby="headline">
+ <div class="hero__stage">
+  <div class="hero__bg"><img src="img/hero-banner.jpg" alt="Элвис Пёсли в интерьере салона на Васильевском острове" fetchpriority="high" decoding="sync"></div>
+  <div class="hero__scrim" aria-hidden="true"></div>
+  <div class="hero__sparkles" aria-hidden="true"><span class="hero__sparkle">✦</span><span class="hero__sparkle">✦</span><span class="hero__sparkle">✦</span><span class="hero__sparkle">✦</span><span class="hero__sparkle">✦</span><span class="hero__sparkle">✦</span><span class="hero__sparkle">✦</span></div>
+  <div class="hero__content">
+   <div class="issue">Санкт-Петербург &ensp;·&ensp; Васильевский остров</div>
+   <h1 id="headline">Груминг собак<br><em>и кошек</em></h1>
+   <p class="hero__lead">Бережный уход без седации.<br> В четырёх минутах от метро «Василеостровская».</p>
+   <div class="hero__cta"><button type="button" class="btn-primary" data-open-booking="Онлайн-запись на груминг">Записаться онлайн <span>→</span></button><a href="#services">Услуги и цены</a></div>
+   <a class="welcome" href="#promos">−500 ₽ на первый комплекс с мытьём <span>↘</span></a>
+  </div>
+ </div>
+ <div class="salon-strip"><a href="#contacts"><b>Средний пр. В.О., 46</b><span>Бесплатная парковка во дворе</span></a>
+ <a href="#contacts"><b>Ежедневно с 10 до 21</b><span id="salonLiveStatus"></span></a>
+ <a href="#reviews"><b>5,0 <i>★</i></b><span>Отзывы гостей салона</span></a>
+ <button data-all type="button">Уход по породам <i>↗</i></button></div>
+</section>
 
-          <div class="hero__content">
-            <div class="hero__badge">★ 5.0 на Яндекс Картах и 2ГИС • 4 мин от м. Василеостровская <span class="live-status" id="salonLiveStatus"></span></div>
-            <h1>Груминг с вайбом <span class="text-gold">рок-н-ролла</span> и бережной заботой без седации</h1>
-            <p class="hero__lead">
-              Премиальная зоопарикмахерская в сердце Васильевского острова (Средний пр. В.О., 46).
-              Работаем спокойно и ласково даже с самыми пугливыми и беспокойными кошками и собаками — без наркоза и стресса.
-            </p>
-            <ul class="hero__perks">
-              <li>
-                <span class="hero-perk__icon" aria-hidden="true">✦</span>
-                <span class="hero-perk__body">
-                  <strong>Опыт работы в ветклинике</strong>
-                  <span>Мастера со стажем 4–5+ лет, бережный подход</span>
-                </span>
-              </li>
-              <li>
-                <span class="hero-perk__icon" aria-hidden="true">✦</span>
-                <span class="hero-perk__body">
-                  <strong>Премиальная косметика</strong>
-                  <span>Artero (Испания) и True Iconic (Малайзия)</span>
-                </span>
-              </li>
-              <li>
-                <span class="hero-perk__icon" aria-hidden="true">✦</span>
-                <span class="hero-perk__body">
-                  <strong>Бесплатная парковка во дворе</strong>
-                  <span>Позвоните за минуту — откроем ворота</span>
-                </span>
-              </li>
-              <li>
-                <span class="hero-perk__icon" aria-hidden="true">✦</span>
-                <span class="hero-perk__body">
-                  <strong>Гримёрка короля и фотозона</strong>
-                  <span>Уютная атмосфера и фото питомца на память</span>
-                </span>
-              </li>
-            </ul>
-            <div class="hero__cta">
-              <button type="button" class="btn-primary" data-open-booking="Скидка −500 ₽ новым гостям на первый визит">
-                Записаться онлайн (−500 ₽ новым гостям)
-              </button>
-              <a class="btn-secondary" href="#services">
-                Смотреть услуги и цены
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div class="stats-bar">
-          <div class="stat-card glass-card reveal">
-            <div class="stat-card__num text-gold">5.0 ★</div>
-            <div class="stat-card__label">57 отзывов на Яндекс Картах, 2ГИС и YCLIENTS — 100% на 5 звёзд</div>
-          </div>
-          <div class="stat-card glass-card reveal">
-            <div class="stat-card__num text-gold">Без наркоза</div>
-            <div class="stat-card__label">никаких седативных препаратов и жёсткой фиксации</div>
-          </div>
-          <div class="stat-card glass-card reveal">
-            <div class="stat-card__num text-gold">Парковка</div>
-            <div class="stat-card__label">свой заезд во двор по звонку — редкое удобство на В.О.</div>
-          </div>
-          <div class="stat-card stat-card--text glass-card reveal">
-            <div class="stat-card__label">Мы работаем <strong>ежедневно с 10 до 21 часа</strong>, поэтому вы всегда сможете записаться на удобную для вас дату.</div>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- 2. АКЦИИ И ПРОМО-БАННЕР -->
     <section class="section section--rich" id="promos">
@@ -410,52 +344,7 @@
     <section class="section section--rich" id="services">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">Честный прайс</span>
-          <h2>Услуги и <span class="text-gold">звёздные комплексы</span></h2>
-          <p>Стоимость образуется от веса питомца (XS–XXL) и выбранного комплекса, а не от породы. В каждый комплекс уже входит мытьё, сушка, вычес, стрижка когтей и гигиена глаз/ушек.</p>
-        </div>
-
-        <div class="price-intro reveal">
-          <div class="price-mascot-card glass-card mascot-glow">
-            <div class="price-mascot-card__img">
-              <img src="img/mascot-price.jpg" alt="Мастер-маскот Элвис Пёсли за стрижкой шпица" loading="lazy" decoding="async">
-            </div>
-            <div class="price-mascot-card__cap">Цена зависит от веса (XS–XXL) и комплекса — точный расчёт при выборе в YCLIENTS</div>
-          </div>
-
-          <div class="tiers-grid">
-            <div class="tier-card glass-card">
-              <div>
-                <div class="tier-card__head">
-                  <h3>Super Star / Cat Star</h3>
-                  <span class="pill">Испания • Artero</span>
-                </div>
-                <p>Базовый профессиональный уход на испанской косметике Artero: мягкое очищение, кондиционирование, бережная сушка, уход за когтями, глазами и ушами.</p>
-              </div>
-            </div>
-
-            <div class="tier-card tier-card--vip glass-card">
-              <div>
-                <div class="tier-card__head">
-                  <h3>Dog-n-Roll / Cat-n-Roll</h3>
-                  <span class="pill pill--gold">VIP • True Iconic</span>
-                </div>
-                <p>Премиальный уход на элитной косметике True Iconic + профессиональная восстанавливающая SPA-маска по типу шерсти + чистка зубов пастой + питательный крем для подушечек лап.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="weight-legend reveal" aria-label="Расшифровка весовых категорий">
-          <span class="weight-chip"><strong>XS</strong> 1–3 кг</span>
-          <span class="weight-chip"><strong>S</strong> 3–6 кг</span>
-          <span class="weight-chip"><strong>M</strong> 6–10 кг</span>
-          <span class="weight-chip"><strong>L</strong> 10–15 кг</span>
-          <span class="weight-chip"><strong>XL</strong> 15–30 кг</span>
-          <span class="weight-chip"><strong>XXL</strong> от 30 кг</span>
-        </div>
-        <div class="calc-bot-strip reveal">
-          <a class="btn-secondary btn-sm" href="https://t.me/elvispesley_bot?start=calc" target="_blank" rel="noopener">🧮 Быстрый калькулятор цены и времени в Telegram-боте →</a>
+          <span class="eyebrow">Прайс салона</span><h2>Услуги и цены</h2><p>Выберите тип ухода и вес собаки, чтобы сравнить стоимость и время для каждого комплекса.</p>
         </div>
 
         <div class="tabs" role="tablist" aria-label="Категории прайса">
@@ -468,7 +357,7 @@
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-extra">Доп. услуги</button>
         </div>
 
-        <!-- Вкладка 1 -->
+        <div class="quick-weight" id="weightFilter"><button data-wt="-1" aria-pressed="true">Все размеры</button><button data-wt="0" aria-pressed="false">XS<span>1–3 кг</span></button><button data-wt="1" aria-pressed="false">S<span>3–6 кг</span></button><button data-wt="2" aria-pressed="false">M<span>6–10 кг</span></button><button data-wt="3" aria-pressed="false">L<span>10–15 кг</span></button><button data-wt="4" aria-pressed="false">XL<span>15–30 кг</span></button><button data-wt="5" aria-pressed="false">XXL<span>от 30 кг</span></button></div><div class="price-tools"><button data-ask>Уточнить у Элвиса ↗</button><button data-compare>Чем отличаются комплексы?</button></div><!-- Вкладка 1 -->
         <div class="tab-panel is-active" id="tab-cut" role="tabpanel">
           <div class="price-grid">
             <div class="price-item price-item--expandable">
@@ -1236,7 +1125,7 @@
                 <h3>Ирина</h3>
                 <span class="pill pill--gold">Опыт в ветклинике</span>
               </div>
-              <div class="master-card__role">Ведущий грумер-специалист • Стаж более 4 лет</div>
+              <div class="master-card__role">Грумер-специалист • Стаж более 4 лет</div>
               <ul class="master-card__list">
                 <li><strong>Ветеринарная подготовка:</strong> умеет бережно работать со сложными, пожилыми и пугливыми собаками и кошками без наркоза и стресса.</li>
                 <li>Принимает все породы и размеры: от миниатюрного мальтипу и йорка до самоеда и мейн-кунов.</li>
@@ -1565,17 +1454,17 @@
         <a href="https://t.me/elvispesley_bot" target="_blank" rel="noopener">Telegram-бот</a>
         <a href="https://n1264072.yclients.ru/" target="_blank" rel="noopener" data-goal="click_yclients">YCLIENTS</a>
         <a href="https://yandex.ru/maps/org/elvis_pyosli/118049806045/reviews/?add-review=true" target="_blank" rel="noopener" data-goal="click_review_yandex">Оставить отзыв ★</a>
-        <a href="/gruming-koshek/">Груминг кошек</a>
-        <a href="/gruming-shpica/">Груминг шпица</a>
-        <a href="/gruming-korgi/">Груминг корги</a>
-        <a href="/gruming-maltipu-i-pudelya/">Мальтипу и пудель</a>
-        <a href="/ekspress-linka-spb/">Экспресс-линька</a>
-        <a href="/strizhka-yorka/">Стрижка йорка</a>
-        <a href="/trimming-sobak/">Тримминг</a>
-        <a href="/gruming-mejn-kuna/">Мейн-куны</a>
-        <a href="/gruming-shchenkov-i-kotyat/">Щенки и котята</a>
-        <a href="/strizhka-bishona/">Стрижка бишона</a>
-        <a href="/gruming-sobak/">Груминг собак</a>
+        <a href="gruming-koshek/">Груминг кошек</a>
+        <a href="gruming-shpica/">Груминг шпица</a>
+        <a href="gruming-korgi/">Груминг корги</a>
+        <a href="gruming-maltipu-i-pudelya/">Мальтипу и пудель</a>
+        <a href="ekspress-linka-spb/">Экспресс-линька</a>
+        <a href="strizhka-yorka/">Стрижка йорка</a>
+        <a href="trimming-sobak/">Тримминг</a>
+        <a href="gruming-mejn-kuna/">Мейн-куны</a>
+        <a href="gruming-shchenkov-i-kotyat/">Щенки и котята</a>
+        <a href="strizhka-bishona/">Стрижка бишона</a>
+        <a href="gruming-sobak/">Груминг собак</a>
         <button type="button" id="openPolicyBtn">Политика конфиденциальности (152-ФЗ)</button>
       </div>
     </div>
@@ -1705,7 +1594,7 @@
       <div class="elvis-helper__avatar-wrap" id="elvisAvatarWrap">
         <div class="elvis-fx elvis-fx--spotlight" id="fxSpotlight" hidden aria-hidden="true"></div>
 
-        <button
+        <a class="enlarge-elvis" href="elvis/СЦЕНА.html" title="Открыть Элвиса крупно" aria-label="Рассмотреть Элвиса в 3D">3D ↗</a><button
           type="button"
           class="elvis-helper__trigger"
           id="elvisTrigger"
@@ -1715,7 +1604,7 @@
         >
           <span class="elvis-helper__shadow" id="elvisShadow" aria-hidden="true"></span>
 
-          <div class="elvis-helper__stage" id="elvisStage">
+          <canvas id="elvisCanvas" hidden aria-hidden="true"></canvas><div class="elvis-helper__stage" id="elvisStage">
             <div class="elvis-rig-scale">
               <div class="elvis-rig" id="elvisRig">
                 <div class="rig-root" id="rigRoot">
@@ -1827,13 +1716,13 @@
 
       <div class="elvis-reward-card" id="elvisRewardCard" hidden role="status">
         <button type="button" class="elvis-reward-card__close" id="elvisRewardCloseBtn" aria-label="Закрыть награду">×</button>
-        <div class="elvis-reward-card__title">🏆 Колтун пойман!</div>
-        <div class="elvis-reward-card__text">Дарю наш фирменный стикерпак Элвиса для Telegram 🐾</div>
-        <a href="https://t.me/addstickers/elvispesley" target="_blank" rel="noopener" class="elvis-btn elvis-btn--gold elvis-btn--full">🎁 Забрать стикерпак →</a>
+        <div class="elvis-reward-card__title">Колтун пойман!</div>
+        <div class="elvis-reward-card__text">Вам в подарок — стикеры Элвиса для Telegram.</div>
+        <a href="https://t.me/addstickers/elvispesley" target="_blank" rel="noopener" class="elvis-btn elvis-btn--gold elvis-btn--full">Забрать стикерпак ↗</a>
       </div>
     </div>
 
-    <div class="elvis-helper__panel" id="elvisPanel" role="dialog" aria-label="Помощник Элвис Пёсли" hidden>
+    <button type="button" id="elvisEndShow" hidden>Остановить концерт ×</button><div class="elvis-helper__panel" id="elvisPanel" role="dialog" aria-label="Помощник Элвис Пёсли" hidden>
       <div class="elvis-helper__panel-head">
         <div>
           <strong class="elvis-helper__title">Элвис Пёсли</strong>
@@ -1846,24 +1735,24 @@
       </div>
 
       <div class="elvis-helper__tabs" role="tablist">
-        <button type="button" class="elvis-tab is-active" data-elvis-tab="elvis" role="tab" aria-selected="true">🎸 Номера</button>
-        <button type="button" class="elvis-tab" data-elvis-tab="calc" role="tab" aria-selected="false">🧮 Цены</button>
-        <button type="button" class="elvis-tab" data-elvis-tab="guide" role="tab" aria-selected="false">🧭 Гид</button>
+        <button type="button" class="elvis-tab is-active" data-elvis-tab="elvis" role="tab" aria-selected="true">Сценки</button>
+        <button type="button" class="elvis-tab" data-elvis-tab="calc" role="tab" aria-selected="false">Цены</button>
+        <button type="button" class="elvis-tab" data-elvis-tab="guide" role="tab" aria-selected="false">Подсказки</button>
       </div>
 
       <!-- Вкладка 1: Театр номеров + сезонные образы + быстрая запись -->
-      <div class="elvis-view" id="elvisMenuView">
+      <div class="elvis-view" id="elvisMenuView"><div class="stage-links"><a href="elvis/СЦЕНА.html">Во весь рост ↗</a><a href="elvis/ПОРТРЕТ.html">Портрет 3D ↗</a></div><button type="button" id="elvisShow">♫ &ensp; Концерт со звуком · 49 с</button><button type="button" id="elvisImprov" aria-pressed="true">Импровизация включена</button>
         <div class="elvis-helper__speech" id="elvisSpeech">
-          Я живой 2.5D-Элвис! Запустите любой мини-номер ниже или погладьте за ушком 🎸
+          Подскажу цену, помогу выбрать уход или приглашу на представление.
         </div>
 
-        <div class="elvis-season-row" aria-label="Сезонный образ">
+        <details class="stage-options"><summary>Костюмы и сезоны</summary><div class="elvis-season-row" aria-label="Сезонный образ">
           <span class="elvis-season-label">Образ:</span>
           <button type="button" class="elvis-season-btn is-active" data-season-btn="auto">✨ Авто</button>
           <button type="button" class="elvis-season-btn" data-season-btn="winter">🎅 Зима</button>
           <button type="button" class="elvis-season-btn" data-season-btn="spring">🌹 Весна</button>
           <button type="button" class="elvis-season-btn" data-season-btn="summer">🌺 Лето</button>
-          <button type="button" class="elvis-season-btn" data-season-btn="classic">🎸 Рок</button>
+          <button type="button" class="elvis-season-btn" data-season-btn="fall">Осень</button><button type="button" class="elvis-season-btn" data-season-btn="classic">🎸 Рок</button>
         </div>
 
         <div class="elvis-season-row elvis-season-row--holidays" aria-label="Праздничные образы">
@@ -1871,22 +1760,22 @@
           <button type="button" class="elvis-season-btn" data-season-btn="holiday-halloween">🎃 Хэллоуин</button>
         </div>
 
-        <div class="elvis-scenes-grid">
+        </details><button type="button" class="catch-link" data-elvis-scene="fluffhunt">Поймай колтун <span>Стикерпак в подарок ↗</span></button><div class="elvis-scenes-grid">
           <button type="button" class="elvis-scene-btn elvis-scene-btn--pet" data-elvis-scene="pet">
-            <span>🐾 Погладить</span>
+            <span>Погладить</span>
             <span class="elvis-pet-badge" id="elvisPetCount" hidden></span>
           </button>
-          <button type="button" class="elvis-scene-btn" data-elvis-scene="blowdry">💨 Помпадур</button>
-          <button type="button" class="elvis-scene-btn" data-elvis-scene="fluffhunt">🧶 Колтун</button>
-          <button type="button" class="elvis-scene-btn" data-elvis-scene="concert">🎸 Концерт</button>
-          <button type="button" class="elvis-scene-btn" data-elvis-scene="nap">😴 Вздремнул</button>
-          <button type="button" class="elvis-scene-btn" data-elvis-scene="moonwalk">🌙 Походка</button>
-          <button type="button" class="elvis-scene-btn" data-elvis-scene="juggle">🤹 Гребень</button>
-          <button type="button" class="elvis-scene-btn" data-elvis-scene="polish">👞 Туфли</button>
-          <button type="button" class="elvis-scene-btn" data-elvis-scene="patrol">🚶 Прогулка</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="blowdry">Помпадур</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="sniff">Где печенье?</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="concert">Концерт</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="nap">Вздремнул</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="moonwalk">Походка</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="juggle">Гребень</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="polish">Туфли</button>
+          <button type="button" class="elvis-scene-btn" data-elvis-scene="patrol">Прогулка</button>
         </div>
 
-        <div class="elvis-actions-grid">
+        <details class="stage-options"><summary>Ещё три сценки</summary><div class="elvis-scenes-grid new-acts"><button class="elvis-scene-btn" data-elvis-scene="listen">Слушать</button><button class="elvis-scene-btn" data-elvis-scene="shake">Встряхнуться</button><button class="elvis-scene-btn" data-elvis-scene="tie">Бабочка</button></div></details><a class="wide-stage" href="elvis/СЦЕНА.html">Все номера на большой сцене ↗</a><div class="elvis-actions-grid">
           <button type="button" class="elvis-btn elvis-btn--gold" id="elvisPromoBtn">🎁 Запись −500 ₽</button>
           <button type="button" class="elvis-btn" id="elvisCertBtn">🎟️ Сертификат</button>
           <a href="tel:+79623445402" class="elvis-btn">📞 Позвонить</a>
@@ -1904,8 +1793,8 @@
           <div class="elvis-calc__label">Услуга или питомец:</div>
           <div class="elvis-chips" id="elvisCalcCats">
             <button type="button" class="elvis-chip is-active" data-cat="cut">Стрижка</button>
-            <button type="button" class="elvis-chip" data-cat="long">Длинная линька</button>
-            <button type="button" class="elvis-chip" data-cat="short">Короткая линька</button>
+            <button type="button" class="elvis-chip" data-cat="long">Длинная шерсть</button>
+            <button type="button" class="elvis-chip" data-cat="short">Короткая шерсть</button>
             <button type="button" class="elvis-chip" data-cat="trim">Тримминг</button>
             <button type="button" class="elvis-chip" data-cat="cats">Кошки / куны</button>
             <button type="button" class="elvis-chip" data-cat="puppy">Щенки / котята</button>
@@ -1915,17 +1804,17 @@
         <div class="elvis-calc__group" id="elvisCalcWeightsWrap">
           <div class="elvis-calc__label">Размер / вес:</div>
           <div class="elvis-chips" id="elvisCalcWeights">
-            <button type="button" class="elvis-chip is-active" data-w="XS">XS &lt;3 кг</button>
-            <button type="button" class="elvis-chip" data-w="S">S 3–5 кг</button>
-            <button type="button" class="elvis-chip" data-w="M">M 5–10 кг</button>
-            <button type="button" class="elvis-chip" data-w="L">L 10–20 кг</button>
-            <button type="button" class="elvis-chip" data-w="XL">XL 20–35 кг</button>
-            <button type="button" class="elvis-chip" data-w="XXL">XXL 35+ кг</button>
+            <button type="button" class="elvis-chip is-active" data-w="XS">XS (1–3 кг)</button>
+            <button type="button" class="elvis-chip" data-w="S">S (3–6 кг)</button>
+            <button type="button" class="elvis-chip" data-w="M">M (6–10 кг)</button>
+            <button type="button" class="elvis-chip" data-w="L">L (10–15 кг)</button>
+            <button type="button" class="elvis-chip" data-w="XL">XL (15–30 кг)</button>
+            <button type="button" class="elvis-chip" data-w="XXL">XXL (от 30 кг)</button>
           </div>
         </div>
 
-        <div class="elvis-calc__result" id="elvisCalcResult"></div>
-        <button type="button" class="elvis-btn elvis-btn--gold elvis-btn--full" id="elvisCalcBookBtn">📅 Записаться по расчёту →</button>
+        <div class="elvis-calc__result" id="elvisCalcResult" aria-live="polite" aria-atomic="true"></div>
+        <button type="button" class="elvis-btn elvis-btn--gold elvis-btn--full" id="elvisCalcBookBtn">Записаться по расчёту →</button>
       </div>
 
       <!-- Вкладка 3: Умный гид и навигация -->
@@ -1945,7 +1834,7 @@
         <div class="elvis-guide__links" id="elvisGuideLinks">
           <a href="#promos">🎁 Акции (−500 ₽)</a>
           <a href="#services">✂️ Полный прайс</a>
-          <a href="#certificates">🎟️ Сертификаты</a>
+          <a href="#specials">🎟️ Сертификаты</a>
           <a href="#contacts">📍 Адрес и парковка</a>
         </div>
       </div>
@@ -1965,8 +1854,44 @@
       🎩 Вернуть Элвиса
     </button>
   </div>
+<dialog id="directory" aria-labelledby="directory-title"><div class="dir-head"><div class="issue">Элвис Пёсли</div><button type="button" data-close aria-label="Закрыть">×</button></div><h2 id="directory-title">Породы и услуги</h2><nav><a href="gruming-sobak/"><img loading="lazy" src="img/studio-28.jpg" alt=""><span>Груминг собак</span>↗</a><a href="gruming-koshek/"><img loading="lazy" src="img/studio-cat-gold.jpg" alt=""><span>Груминг кошек</span>↗</a><a href="gruming-shchenkov-i-kotyat/"><img loading="lazy" src="img/studio-25.jpg" alt=""><span>Щенки и котята</span>↗</a><a href="gruming-korgi/"><img loading="lazy" src="img/studio-corgi-1.jpg" alt=""><span>Корги</span>↗</a><a href="gruming-maltipu-i-pudelya/"><img loading="lazy" src="img/studio-23.jpg" alt=""><span>Мальтипу и пудели</span>↗</a><a href="gruming-shpica/"><img loading="lazy" src="img/studio-9.jpg" alt=""><span>Шпицы</span>↗</a><a href="gruming-mejn-kuna/"><img loading="lazy" src="img/studio-33.jpg" alt=""><span>Мейн-куны</span>↗</a><a href="strizhka-yorka/"><img loading="lazy" src="img/studio-18.jpg" alt=""><span>Йоркширские терьеры</span>↗</a><a href="strizhka-bishona/"><img loading="lazy" src="img/studio-32.jpg" alt=""><span>Бишоны и мальтезе</span>↗</a><a href="ekspress-linka-spb/"><img loading="lazy" src="img/studio-13.jpg" alt=""><span>Экспресс-линька</span>↗</a><a href="trimming-sobak/"><img loading="lazy" src="img/ba-7-after.jpg" alt=""><span>Тримминг</span>↗</a><a href="#services"><span>Весь прайс салона</span>→</a></nav></dialog><dialog id="compare"><div class="dir-head"><div class="issue">Косметика и уход</div><button data-close aria-label="Закрыть">×</button></div><h2>Выбор комплекса</h2><div class="price-intro">
+          <div class="price-mascot-card glass-card mascot-glow">
+            <div class="price-mascot-card__img">
+              <img src="img/mascot-price.jpg" alt="Мастер-маскот Элвис Пёсли за стрижкой шпица" loading="lazy" decoding="async">
+            </div>
+            <div class="price-mascot-card__cap">Цена зависит от веса (XS–XXL) и комплекса — точный расчёт при выборе в YCLIENTS</div>
+          </div>
 
+          <div class="tiers-grid">
+            <div class="tier-card glass-card">
+              <div>
+                <div class="tier-card__head">
+                  <h3>Super Star / Cat Star</h3>
+                  <span class="pill">Испания • Artero</span>
+                </div>
+                <p>Базовый профессиональный уход на испанской косметике Artero: мягкое очищение, кондиционирование, бережная сушка, уход за когтями, глазами и ушами.</p>
+              </div>
+            </div>
+
+            <div class="tier-card tier-card--vip glass-card">
+              <div>
+                <div class="tier-card__head">
+                  <h3>Dog-n-Roll / Cat-n-Roll</h3>
+                  <span class="pill pill--gold">VIP • True Iconic</span>
+                </div>
+                <p>Премиальный уход на элитной косметике True Iconic + профессиональная восстанавливающая SPA-маска по типу шерсти + чистка зубов пастой + питательный крем для подушечек лап.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a class="btn-secondary btn-sm" href="https://t.me/elvispesley_bot?start=calc" target="_blank" rel="noopener">Калькулятор в Telegram</a></dialog>
   <script src="script.js?v=6"></script>
-  <script src="elvis-theatre.js?v=5"></script>
+  <script defer src="menu.js?v=1"></script>
+  <script defer src="atelier.js?v=1"></script>
+  <script defer src="elvis/band.js?v=1"></script>
+  <script defer src="elvis/hunt.js?v=1"></script>
+  <script defer src="elvis/elvis-theatre.js?v=6"></script>
+  <script defer src="elvis/volume.js?v=1"></script>
 </body>
 </html>
