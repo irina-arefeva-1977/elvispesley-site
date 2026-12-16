@@ -385,7 +385,7 @@
 
     ctx.fillStyle = muted;
     ctx.font = "500 20px 'Segoe UI', Arial, sans-serif";
-    ctx.fillText("Бережный груминг строго без наркоза и седации", 96, 742);
+    ctx.fillText("Бережный груминг без наркоза и седации", 96, 742);
     ctx.fillText("Наведите камеру на QR-код для проверки подлинности в @elvispesley_bot", 96, 774);
 
     // Настоящий QR-код проверки справа снизу
@@ -505,7 +505,7 @@
 
     ctx.fillStyle = plumMuted;
     ctx.font = "500 21px 'Segoe UI', Arial, sans-serif";
-    ctx.fillText("Премиальный груминг-салон на В.О.  •  строго без наркоза и седации", 94, 234);
+    ctx.fillText("Премиальный груминг-салон на В.О.  •  без наркоза и седации", 94, 234);
 
     const discTxt = (data.title || "−500 ₽").trim();
     ctx.fillStyle = "#4e1163";

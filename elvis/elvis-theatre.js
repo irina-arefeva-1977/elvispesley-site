@@ -246,7 +246,7 @@ document.addEventListener('elvis-music-error',()=>{
       serviceIdx: 2,
     },
     cat: {
-      text: "🐱 <b>Котик или мейн-кун?</b><br>Работаем <b>строго без наркоза и седации</b>! Вычес, Cat Star или Cat-n-Roll от <b>2 500 ₽</b> (мейн-куны от 3 000 ₽). Новым гостям −500 ₽.",
+      text: "🐱 <b>Котик или мейн-кун?</b><br>Работаем <b>без наркоза и седации</b>! Вычес, Cat Star или Cat-n-Roll от <b>2 500 ₽</b> (мейн-куны от 3 000 ₽). Новым гостям −500 ₽.",
       reason: "Груминг для кошки / мейн-куна",
       serviceIdx: 3,
     },
@@ -1164,7 +1164,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scene?.name==='show
     btn.addEventListener("click", () => {
       const tab = btn.getAttribute("data-tab");
       if (tab === "tab-cats") {
-        triggerContextCue("cats", "Для котиков — строго без наркоза и седации 💛", ["🐱", "💛"]);
+        triggerContextCue("cats", "Для котиков — без наркоза и седации 💛", ["🐱", "💛"]);
       } else {
         triggerContextCue("promo", "Новым гостям −500 ₽ на первый комплекс 🎁", ["🎁", "✦"]);
       }
