@@ -333,7 +333,7 @@
           setStatus(
             mode === "document"
               ? "✅ Оригинал PNG (1600×960) отправлен вам в чат @elvispesley_bot!"
-              : "✅ Картинка отправлена вам в чат @elvispesley_bot! Можете переслать её клиенту."
+              : "✅ Картинка отправлена вам в чат @elvispesley_bot! Можно переслать её получателю."
           );
         } catch (err) {
           setStatus("⚠ Не удалось отправить в чат: " + err.message + ". Нажмите «🌐 Открыть в браузере».");
@@ -370,7 +370,7 @@
             const eff = currentCert.effectiveStatus || (R ? R.getCertEffectiveStatus(currentCert) : currentCert.status);
             const guestBox = document.getElementById("guestBox");
             if (guestBox) {
-              guestBox.style.display = eff === "active" && !inTelegramMiniApp ? "block" : "none";
+              guestBox.style.display = eff === "active" ? "block" : "none";
             }
             if (eff === "used") {
               statusBadge.className = "status-pill status-used";
